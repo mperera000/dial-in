@@ -1,0 +1,23 @@
+[
+  {"q":"use the focus ring to tweak focus after autofocus locks","expected":["0405_dmf"]},
+  {"q":"hold the focus where it is with a button","expected":["0405K_focus_hold","0413M_custom_key"]},
+  {"q":"show which parts of the frame are in focus with a colored overlay","expected":["202h_focus_map"]},
+  {"q":"lock exposure when I half press the shutter","expected":["0406_shutter_button_ael"]},
+  {"q":"make auto white balance keep the warm look indoors","expected":["0410L_auto_white_balance_priority"]},
+  {"q":"show normal colors on screen while shooting log","expected":["211h_display_lut","211h_log_shoot_setting"]},
+  {"q":"take three shots with different white balance","expected":["0407B_drivemode_wb_bracket"]},
+  {"q":"set the jpeg quality to extra fine","expected":["201h_jpeg_heif_quality"]},
+  {"q":"change the video file type to XAVC HS","expected":["0412B_file_format"]},
+  {"q":"use digital zoom","expected":["0401_zoom_ilc"]},
+  {"q":"reduce noise in high ISO photos","expected":["0414C_high_iso_nr"]},
+  {"q":"preview the depth of field before shooting","expected":["0414_aperture_preview"]},
+  {"q":"show safe area markers when filming","expected":["0412D_marker_display"]},
+  {"q":"reduce wind noise in the audio","expected":["251h_audio_nr_setting"]},
+  {"q":"turn the screen off while shooting to save battery","expected":["201h_auto_monitor_off","202h_power_save_by_monitor"]},
+  {"q":"switch the camera to PAL for European video","expected":["0601_pal_ntsc_select"]},
+  {"q":"there's a stuck bright pixel in my photos","expected":["201h_auto_pixel_mapping"]},
+  {"q":"connect the camera to my computer","expected":["0903_connection_pc"]},
+  {"q":"reverse the direction the dials turn","expected":["0414M_av_tv_rotate"]},
+  {"q":"is the a7 V better than the Canon R6 Mark III","expected":[]},
+  {"q":"how do I fix a scratched lens","expected":[]}
+]

@@ -1,0 +1,8 @@
+node_modules/
+.vercel/
+.vercel
+.env*
+.DS_Store
+# Sony's Help Guide pages, cached by the scraper. Never commit or publish these.
+data/raw/
+reports/

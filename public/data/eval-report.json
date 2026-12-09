@@ -1,0 +1,98 @@
+{
+ "generatedAt": "2026-11-17T16:11:36.604Z",
+ "sets": [
+  {
+   "id": "tuning",
+   "label": "Tuning set",
+   "note": "Questions I tuned the search on",
+   "file": "evals/gold.json",
+   "questions": 38,
+   "first": 94.7,
+   "top3": 97.4,
+   "top5": 97.4,
+   "medianSearchMs": 0.4
+  },
+  {
+   "id": "holdout1",
+   "label": "Held-out set 1",
+   "note": "Seen once, then used to diagnose errors",
+   "file": "evals/holdout.json",
+   "questions": 22,
+   "first": 36.4,
+   "top3": 54.5,
+   "top5": 63.6,
+   "medianSearchMs": 0.2
+  },
+  {
+   "id": "holdout2",
+   "label": "Held-out set 2",
+   "note": "Written before the last changes; never tuned on",
+   "file": "evals/holdout2.json",
+   "questions": 21,
+   "first": 42.9,
+   "top3": 85.7,
+   "top5": 90.5,
+   "medianSearchMs": 0.2
+  }
+ ],
+ "history": [
+  {
+   "stage": "Baseline: keyword search + jargon list",
+   "set": "Tuning set",
+   "first": 68.4,
+   "top3": 89.5
+  },
+  {
+   "stage": "Exact manual phrases + reranking",
+   "set": "Tuning set",
+   "first": 100,
+   "top3": 100
+  },
+  {
+   "stage": "Same version, first unseen questions",
+   "set": "Held-out set 1",
+   "first": 31.8,
+   "top3": 59.1,
+   "flag": "Overfitting caught"
+  }
+ ],
+ "coverage": {
+  "pages": 416,
+  "withMenuPaths": 339,
+  "withRestrictions": 136
+ },
+ "tests": {
+  "passed": 31,
+  "total": 31
+ },
+ "agent": {
+  "questions": 42,
+  "searchAlone": {
+   "all": 52.4,
+   "expert": 72.7,
+   "beginner": 30
+  },
+  "run": null
+ },
+ "baseline": {
+  "date": "2026-11-17",
+  "label": "v1, first full call",
+  "turns": 10,
+  "p50Ms": 1799,
+  "p90Ms": 3609,
+  "breakdownMs": {
+   "listening": 1166,
+   "thinking": 920,
+   "speaking": 260
+  },
+  "greetingSeconds": 11,
+  "costUsd": 0.19,
+  "callSeconds": 139,
+  "notes": [
+   "Waited 1.5 s for end-of-speech on two turns",
+   "Asked 'ready?' before the first step",
+   "Six identical 'Select X' turns",
+   "Didn't hang up after goodbye"
+  ]
+ }
+}

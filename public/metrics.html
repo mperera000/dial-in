@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Dial In Metrics</title>
+<meta name="description" content="How Dial In is measured on four promises: it sounds human, gets it right, answers fast, and hands off to a person when it can't help." />
+<meta name="theme-color" content="#f8e6da" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/GeistPixel-Square.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+<script>
+  try {
+    const saved = localStorage.getItem("dialin-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch {}
+</script>
+<style>
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Pixel"; src: url("/fonts/GeistPixel-Square.woff2") format("woff2"); font-display: swap; }
+
+/* Same tokens as the guide. Chart series are validated for colour-blind separation in both themes. */
+:root {
+  --paper: #f8e6da; --speck: rgb(122 86 74 / .22); --card: #fcf2eb; --ink: #4a3433; --muted: #7a605d; --faint: #a88d87;
+  --line: rgb(74 52 51 / .14); --accent: #9b4f5c; --accent-ink: #fff6f0; --accent-soft: rgb(155 79 92 / .12);
+  --s1: #9b4f5c; --s2: #6f66c4; --grid: rgb(74 52 51 / .10);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #211a2a; --speck: rgb(240 220 230 / .10); --card: #2a2234; --ink: #f2e4dc; --muted: #c4aeb2; --faint: #8f7b86;
+    --line: rgb(242 228 220 / .13); --accent: #eaa8ae; --accent-ink: #2a1d29; --accent-soft: rgb(234 168 174 / .14);
+    --s1: #cf6577; --s2: #8a83d9; --grid: rgb(242 228 220 / .10); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #211a2a; --speck: rgb(240 220 230 / .10); --card: #2a2234; --ink: #f2e4dc; --muted: #c4aeb2; --faint: #8f7b86;
+  --line: rgb(242 228 220 / .13); --accent: #eaa8ae; --accent-ink: #2a1d29; --accent-soft: rgb(234 168 174 / .14);
+  --s1: #cf6577; --s2: #8a83d9; --grid: rgb(242 228 220 / .10); color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh; background: var(--paper); color: var(--ink);
+  font: 400 16px/1.55 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  display: flex; flex-direction: column;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background-image:
+    radial-gradient(circle at 30% 40%, var(--speck) 1.1px, transparent 1.6px),
+    radial-gradient(circle at 70% 20%, var(--speck) 0.9px, transparent 1.4px),
+    radial-gradient(circle at 50% 80%, var(--speck) 1.3px, transparent 1.8px);
+  background-size: 47px 53px, 71px 37px, 89px 97px;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 3px; }
+.pixel { font-family: "Geist Pixel", ui-monospace, monospace; letter-spacing: .02em; }
+.num { font-variant-numeric: tabular-nums; }
+
+.bar { position: relative; display: flex; align-items: center; gap: 20px; height: 64px; padding: 0 clamp(16px, 4vw, 40px); }
+.wordmark { font-size: 22px; text-decoration: none; }
+.bar nav { display: flex; gap: 18px; font-size: 14.5px; }
+.bar nav a { text-decoration: none; color: var(--muted); padding: 4px 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+.bar nav a:hover { color: var(--ink); }
+.bar nav a[aria-current="page"] { color: var(--ink); border-color: var(--accent); }
+.bar nav .short { display: none; }
+@media (max-width: 560px) { .bar { gap: 14px; } .bar nav { gap: 14px; } .bar nav .full { display: none; } .bar nav .short { display: inline; } }
+.bar .spacer { flex: 1; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--card); cursor: pointer; font-size: 18px;
+}
+.icon-btn:hover { background: var(--accent-soft); }
+
+main { position: relative; flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 40px) 56px; }
+h1 { margin: 0; font-size: clamp(32px, 4vw, 48px); line-height: 1.06; letter-spacing: -.03em; font-weight: 650; max-width: 18ch; }
+.lede { margin: 14px 0 0; color: var(--muted); font-size: 17px; max-width: 58ch; }
+section { margin-top: clamp(40px, 6vw, 64px); }
+h2 { margin: 0; font-size: 22px; letter-spacing: -.015em; font-weight: 650; }
+.section-note { margin: 6px 0 0; color: var(--muted); font-size: 15px; max-width: 64ch; }
+
+.card { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 20px; min-width: 0; }
+
+/* Stat tiles */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+@media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
+.tile .label { margin: 0; font-size: 14px; color: var(--muted); font-weight: 550; }
+.tile .value { margin: 10px 0 0; font-size: clamp(34px, 4vw, 44px); line-height: 1; font-weight: 650; letter-spacing: -.02em; }
+.tile .value.empty { color: var(--muted); font-size: 22px; font-weight: 550; letter-spacing: -.01em; }
+.tile .sub { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.tile .sub b { font-weight: 600; color: var(--ink); }
+.status { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.status i { font-size: 15px; }
+.meta { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.meta.warn { color: var(--ink); }
+.skeleton { display: inline-block; width: 3.2em; height: .9em; border-radius: 8px; background: var(--line); }
+
+/* Search accuracy */
+.accuracy { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; margin-top: 18px; align-items: start; }
+@media (max-width: 900px) { .accuracy { grid-template-columns: minmax(0, 1fr); } }
+.story { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.story li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; }
+.story .n { font-size: 18px; color: var(--accent); padding-top: 1px; }
+.story h3 { margin: 0; font-size: 16px; font-weight: 650; }
+.story p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+.story .flag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--ink); vertical-align: 1px; }
+
+.chart-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.chart-head h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; }
+.plot { position: relative; margin-top: 16px; }
+.plot { --label-w: 148px; }
+/* Gridlines sit exactly over the bar area: after the label column and its 12px gap, before the value-label room. */
+.axis-grid { position: absolute; top: 0; bottom: 24px; left: calc(var(--label-w) + 12px); right: 44px; pointer-events: none; }
+.axis-grid span { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); }
+.axis-grid em { position: absolute; bottom: -20px; translate: -50% 0; font-style: normal; font-size: 11.5px; color: var(--muted); }
+.group { position: relative; display: grid; grid-template-columns: var(--label-w) 1fr; gap: 0 12px; padding: 10px 0; }
+.group-label { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.group-label small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.bars { display: grid; gap: 2px; padding-right: 44px; align-content: center; }
+.bar-row { position: relative; height: 16px; }
+.mark {
+  position: relative; display: block; height: 100%; width: var(--w); min-width: 3px;
+  background: var(--c); border-radius: 0 4px 4px 0; cursor: default;
+}
+.mark:focus-visible { outline-offset: 2px; }
+.mark .val { position: absolute; left: calc(100% + 6px); top: 50%; translate: 0 -50%; font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+.tip {
+  position: absolute; z-index: 2; pointer-events: none; padding: 8px 10px; border-radius: 10px;
+  background: var(--ink); color: var(--paper); font-size: 12.5px; line-height: 1.35; max-width: 240px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / .18);
+}
+@media (max-width: 520px) { .plot { --label-w: 104px; } .group-label small { display: none; } }
+details.table-view { margin-top: 14px; font-size: 14px; }
+details.table-view summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1.5px solid var(--line); }
+th { font-weight: 600; color: var(--muted); }
+td.num, th.num { text-align: right; }
+
+/* Promise index */
+.promises { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.promises a { display: grid; gap: 4px; height: 100%; padding: 14px 16px; border-radius: 16px; background: var(--card); border: 1.5px solid var(--line); text-decoration: none; transition: border-color .15s; }
+.promises a:hover { border-color: var(--accent); }
+.promises .k { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15px; }
+.promises .k i { color: var(--accent); font-size: 18px; }
+.promises .v { color: var(--muted); font-size: 13.5px; }
+.promise-head { display: flex; align-items: center; gap: 10px; }
+.promise-head .n { font-size: 15px; color: var(--accent); }
+.how { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.how li { font-size: 13.5px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--muted); }
+.tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .tiles.three { grid-template-columns: minmax(0, 1fr); } }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+@media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.card h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.card .note { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+/* Single-series bars: where a reply's time goes. */
+.hbars { display: grid; gap: 10px; margin-top: 14px; }
+.hbar { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: center; font-size: 13.5px; }
+.hbar .track { position: relative; height: 16px; }
+.hbar .fill { display: block; height: 100%; width: var(--w); min-width: 3px; background: var(--s1); border-radius: 0 4px 4px 0; }
+.hbar .fill.before { background: var(--s2); }
+.hbar .val { position: absolute; top: 50%; translate: 0 -50%; left: calc(var(--w) + 6px); white-space: nowrap; font-size: 12.5px; }
+.compare { width: 100%; margin-top: 10px; }
+.compare td:first-child { color: var(--muted); }
+
+/* Every call: one bar per call, height = its typical reply. */
+.live-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--s1); box-shadow: 0 0 0 3px var(--accent-soft); }
+.text-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; font-size: 13px; }
+.text-btn:hover { border-color: var(--accent); }
+.calls-card { margin-top: 16px; }
+.callplot { position: relative; height: 190px; margin: 16px 0 0 34px; }
+.callplot .gl { position: absolute; left: 0; right: 0; height: 1px; background: var(--grid); }
+.callplot .gl em { position: absolute; right: calc(100% + 8px); top: -8px; font-style: normal; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.callplot .target { position: absolute; z-index: 1; left: 0; right: 0; border-top: 1.5px dashed var(--muted); opacity: .7; pointer-events: none; }
+.callplot .target span { position: absolute; right: 4px; bottom: 3px; font-size: 11.5px; color: var(--muted); background: var(--card); padding: 0 4px; }
+.callbars { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-start; gap: 2px; }
+.callbar { position: relative; flex: 1 1 0; max-width: 26px; min-width: 4px; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: flex-end; }
+.callbar .b { display: block; width: 100%; height: var(--h); min-height: 3px; background: var(--s1); border-radius: 4px 4px 0 0; opacity: .85; transition: opacity .15s; }
+.callbar.mine .b { background: var(--s2); opacity: 1; }
+.callbar.none .b { background: var(--line); }
+.callbar:hover .b, .callbar:focus-visible .b { opacity: 1; }
+.callbar[aria-pressed="true"] .b { outline: 2px solid var(--ink); outline-offset: 1px; opacity: 1; }
+.callbar .you { position: absolute; bottom: calc(var(--h) + 4px); left: 50%; translate: -50% 0; font-size: 11px; font-weight: 600; color: var(--ink); }
+.callaxis { display: flex; gap: 2px; height: 18px; margin: 6px 0 0 34px; font-size: 11.5px; color: var(--muted); }
+.callaxis span { position: relative; flex: 1 1 0; max-width: 26px; min-width: 4px; }
+.callaxis em { position: absolute; top: 0; font-style: normal; white-space: nowrap; }
+.callaxis span:first-child em { left: 0; }
+.callaxis span:last-child:not(:first-child) em { right: 0; }
+.call-detail { margin-top: 18px; padding-top: 16px; border-top: 1.5px solid var(--line); }
+.call-detail .when { margin: 0; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.chip { font-size: 12.5px; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
+.detail-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+@media (max-width: 900px) { .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.detail-grid .k { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.detail-grid .k i { color: var(--accent); font-size: 15px; }
+.detail-grid .v { margin: 4px 0 0; font-size: 18px; font-weight: 650; overflow-wrap: anywhere; }
+.detail-grid .s { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.calls-empty { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
+
+
+
+.cta { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; height: 46px; padding: 0 20px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+.cta:hover { filter: brightness(1.05); }
+
+footer {
+  position: relative; padding: 18px clamp(16px, 4vw, 40px) calc(18px + env(safe-area-inset-bottom));
+  color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 24px; border-top: 1.5px solid var(--line);
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="wordmark pixel" href="/" aria-label="Dial In home">Dial In</a>
+  <nav aria-label="Pages">
+    <a href="/"><span class="full">Try the guide</span><span class="short">Guide</span></a>
+    <a href="/metrics" aria-current="page"><span class="full">How it's measured</span><span class="short">Metrics</span></a>
+  </nav>
+  <span class="spacer"></span>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch theme"><i class="ph ph-moon"></i></button>
+</header>
+
+<main>
+  <h1>Four promises, measured</h1>
+  <p class="lede">A support voice agent has to sound like a person, get the answer right, answer fast, and know when to bring in a human. Each promise below has live numbers from real calls and tests I wrote before tuning. Only totals are shown, never what anyone said.</p>
+  <ul class="promises">
+    <li><a href="#human"><span class="k"><i class="ph ph-smiley"></i>Sounds human</span><span class="v num" id="p-human">Loading...</span></a></li>
+    <li><a href="#accurate"><span class="k"><i class="ph ph-target"></i>Gets it right</span><span class="v num" id="p-accurate">Loading...</span></a></li>
+    <li><a href="#fast"><span class="k"><i class="ph ph-lightning"></i>Answers fast</span><span class="v num" id="p-fast">Loading...</span></a></li>
+    <li><a href="#handoff"><span class="k"><i class="ph ph-headset"></i>Hands off</span><span class="v num" id="p-handoff">Loading...</span></a></li>
+  </ul>
+  <p class="meta" id="live-meta">Loading the latest calls...</p>
+
+  <!-- Every call -->
+  <section id="calls" aria-labelledby="calls-title">
+    <h2 id="calls-title">Every call</h2>
+    <p class="section-note">One bar per call on the current version, newest on the right. Height is how long that caller typically waited for a reply. Hover or tap a bar to see how that call did on all four promises.</p>
+    <div class="live-row">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span id="calls-updated">Loading...</span>
+      <button class="text-btn" id="refresh" type="button"><i class="ph ph-arrow-clockwise"></i>Refresh</button>
+    </div>
+    <div class="card calls-card">
+      <div class="chart-head">
+        <h3>Typical reply time per call</h3>
+        <div class="legend" id="calls-legend">
+          <span><i class="swatch" style="background:var(--s1)"></i>Other calls</span>
+          <span><i class="swatch" style="background:var(--s2)"></i>Your calls</span>
+        </div>
+      </div>
+      <div id="calls-body"><p class="calls-empty">Loading...</p></div>
+      <details class="table-view" id="calls-table-wrap" hidden>
+        <summary>Show as a table</summary>
+        <table><thead><tr><th>When</th><th class="num">Typical reply</th><th>Outcome</th><th class="num">Natural</th><th>Hand-off</th></tr></thead><tbody id="calls-table"></tbody></table>
+      </details>
+    </div>
+  </section>
+
+  <!-- 1. Human -->
+  <section id="human" aria-labelledby="human-title">
+    <div class="promise-head"><span class="n pixel">01</span><h2 id="human-title">Sounds human</h2></div>
+    <p class="section-note">Like a patient friend who knows the camera: short turns, natural wording, and turn-taking that doesn't talk over you or leave you waiting.</p>
+    <div class="tiles three">
+      <div class="card tile">
+        <p class="label">Rated natural</p>
+        <p class="value num" id="t-natural"><span class="skeleton"></span></p>
+        <p class="sub" id="t-natural-sub">AI judge, 1 to 5, after every call. Target: 4 or more</p>
+      </div>
+      <div class="card tile">
+        <p class="label">Words per reply</p>
+        <p class="value num" id="t-words"><span class="skeleton"></span></p>
+        <p class="sub" id="t-words-sub">Median. Target: 25 or fewer, so it's easy to follow by ear</p>
+      </div>
+      <div class="card tile">
+        <p class="label">Interruptions handled</p>
+        <p class="value num" id="t-interrupt"><span class="skeleton"></span></p>
+        <p class="sub" id="t-interrupt-sub">Times a caller cut in and the guide stopped to listen</p>
+      </div>
+    </div>
+    <ul class="how" aria-label="What changed to sound human">
+      <li>4-second greeting, not 11</li>
+      <li>Replies when you've finished, judged by how you sound</li>
+      <li>Two easy steps per turn, slower if you're lost</li>
+      <li>Menu names said the way people say them</li>
+      <li>"Take your time" instead of hanging up</li>
+    </ul>
+  </section>
+
+  <!-- 2. Accurate -->
+  <section id="accurate" aria-labelledby="accurate-title">
+    <div class="promise-head"><span class="n pixel">02</span><h2 id="accurate-title">Gets it right</h2></div>
+    <p class="section-note">Every answer comes from Sony's Help Guide. The guide searches before giving any step, and every menu item it says is checked against what the search returned.</p>
+    <div class="tiles three">
+      <div class="card tile">
+        <p class="label">Searched the manual first</p>
+        <p class="value num" id="t-grounded"><span class="skeleton"></span></p>
+        <p class="sub" id="t-grounded-sub">Target: 100%, no menu steps from memory</p>
+      </div>
+      <div class="card tile">
+        <p class="label">Invented menu items</p>
+        <p class="value num" id="t-invented"><span class="skeleton"></span></p>
+        <p class="sub" id="t-invented-sub">Menu names it said that no search returned. Target: 0</p>
+      </div>
+      <div class="card tile">
+        <p class="label">Setting changed</p>
+        <p class="value num" id="t-resolved"><span class="skeleton"></span></p>
+        <p class="sub" id="t-resolved-sub">Target: 70% or more</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="chart-head">
+        <h3 id="agent-title">Right page on 42 unseen questions: search alone vs the full agent</h3>
+        <div class="legend" aria-hidden="true">
+          <span><i class="swatch" style="background: var(--s2)"></i>Search alone, caller's words</span>
+          <span><i class="swatch" style="background: var(--s1)"></i>Full agent (Claude searches)</span>
+        </div>
+      </div>
+      <p class="note" id="agent-note"></p>
+      <div class="plot" id="agent-plot" role="group" aria-labelledby="agent-title"></div>
+    </div>
+
+    <div class="accuracy">
+      <ol class="story" id="story"></ol>
+      <div class="card">
+        <div class="chart-head">
+          <h3 id="chart-title">How the search was tuned: right page found, by question set</h3>
+          <div class="legend" aria-hidden="true">
+            <span><i class="swatch" style="background: var(--s1)"></i>Right page first</span>
+            <span><i class="swatch" style="background: var(--s2)"></i>In the top 5</span>
+          </div>
+        </div>
+        <div class="plot" id="plot" role="group" aria-labelledby="chart-title"></div>
+        <details class="table-view">
+          <summary>Show as a table</summary>
+          <table>
+            <thead><tr><th>Question set</th><th class="num">Questions</th><th class="num">Right page first</th><th class="num">In the top 3</th><th class="num">In the top 5</th></tr></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Fast -->
+  <section id="fast" aria-labelledby="fast-title">
+    <div class="promise-head"><span class="n pixel">03</span><h2 id="fast-title">Answers fast</h2></div>
+    <p class="section-note">Measured per reply, from the moment the caller stops talking to the moment the guide starts speaking.</p>
+    <div class="tiles three">
+      <div class="card tile">
+        <p class="label">Typical reply</p>
+        <p class="value num" id="t-p50"><span class="skeleton"></span></p>
+        <p class="sub" id="t-p50-sub">Median reply. Target: 1.2 s or less</p>
+      </div>
+      <div class="card tile">
+        <p class="label">Slowest 1 in 10</p>
+        <p class="value num" id="t-p90"><span class="skeleton"></span></p>
+        <p class="sub" id="t-p90-sub">90th percentile. Target: 2 s or less</p>
+      </div>
+      <div class="card tile">
+        <p class="label">Cost per call</p>
+        <p class="value num" id="t-cost"><span class="skeleton"></span></p>
+        <p class="sub" id="t-cost-sub">Speech, model, voice and platform</p>
+      </div>
+    </div>
+    <div class="split">
+      <div class="card">
+        <h3 id="where-title">Where a reply's time goes</h3>
+        <p class="note">Average per reply. Listening is waiting to be sure you've finished, plus speech-to-text.</p>
+        <div class="hbars" id="where" role="img" aria-labelledby="where-title"></div>
+        <div class="legend" style="margin-top:12px" aria-hidden="true">
+          <span><i class="swatch" style="background: var(--s2)"></i>v1 (Nov 17)</span>
+          <span><i class="swatch" style="background: var(--s1)"></i>Now</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Before and after</h3>
+        <p class="note">v1's first full call against the current version.</p>
+        <table class="compare">
+          <thead><tr><th></th><th class="num">v1</th><th class="num">Now</th></tr></thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Handoff -->
+  <section id="handoff" aria-labelledby="handoff-title">
+    <div class="promise-head"><span class="n pixel">04</span><h2 id="handoff-title">Knows when to hand off</h2></div>
+    <p class="section-note">When the caller asks for a person, the manual has no answer, they stay stuck, or it's damage, a fault, warranty or billing, the guide says why and hands over a written summary, so nobody has to explain twice.</p>
+    <div class="tiles three">
+      <div class="card tile">
+        <p class="label">Handed off when needed</p>
+        <p class="value num" id="t-ho-right"><span class="skeleton"></span></p>
+        <p class="sub" id="t-ho-right-sub">Of calls that needed a person (AI judge). Target: 95% or more</p>
+      </div>
+      <div class="card tile">
+        <p class="label">Handed off without need</p>
+        <p class="value num" id="t-ho-extra"><span class="skeleton"></span></p>
+        <p class="sub" id="t-ho-extra-sub">Calls it could have solved. Target: 0</p>
+      </div>
+      <div class="card tile">
+        <p class="label">Hand-offs so far</p>
+        <p class="value num" id="t-ho-count"><span class="skeleton"></span></p>
+        <p class="sub" id="t-ho-count-sub">By reason</p>
+      </div>
+    </div>
+    <div class="split">
+      <div class="card">
+        <h3>Tested on 20 calls that need a person and 52 that don't</h3>
+        <p class="note" id="ho-test">Loading...</p>
+      </div>
+      <div class="card">
+        <h3>See one</h3>
+        <p class="note">A caller whose camera got wet. The guide stops, explains, and leaves a summary for support.</p>
+        <a class="cta" href="/?demo=handoff" style="margin-top:14px"><i class="ph ph-play"></i>Watch a handoff</a>
+      </div>
+    </div>
+  </section>
+
+  <a class="cta" href="/"><i class="ph ph-microphone"></i>Try the guide</a>
+</main>
+
+<footer>
+  <span>Unofficial. Not affiliated with Sony.</span>
+  <span>A product management case study.</span>
+</footer>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+
+// ---------- theme ----------
+const theme = $("theme");
+const isDark = () => {
+  const set = document.documentElement.dataset.theme;
+  return set ? set === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+};
+function themeLabel() {
+  const dark = isDark();
+  theme.setAttribute("aria-label", dark ? "Switch to day theme" : "Switch to night theme");
+  theme.innerHTML = `<i class="ph ${dark ? "ph-sun" : "ph-moon"}"></i>`;
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#211a2a" : "#f8e6da";
+}
+theme.addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("dialin-theme", next); } catch {}
+  themeLabel();
+});
+themeLabel();
+
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter((c) => c != null));
+  return node;
+};
+const pct = (x) => `${Math.round(x * 100)}%`;
+const sec = (ms) => (ms == null ? null : `${(ms / 1000).toFixed(1)} s`);
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const REASONS = {
+  asked_for_person: "asked for a person",
+  not_in_manual: "not in the manual",
+  stuck: "stuck",
+  hardware_or_fault: "fault or damage",
+  warranty_or_repair: "warranty or repair",
+  frustrated: "frustrated",
+};
+
+function setTile(id, value, sub) {
+  const node = $(id);
+  node.classList.toggle("empty", value == null);
+  node.textContent = value == null ? "No calls yet" : value;
+  if (sub) $(`${id}-sub`).innerHTML = sub;
+}
+
+function ago(iso) {
+  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  return `${Math.round(minutes / 60)} h ago`;
+}
+
+// The report loads once and feeds both the live section (for v1 numbers) and the tests.
+const reportPromise = fetch("/data/eval-report.json").then((res) => res.json());
+
+// ---------- live numbers ----------
+async function loadLive() {
+  const meta = $("live-meta");
+  const report = await reportPromise.catch(() => null);
+  let m;
+  try {
+    const res = await fetch("/api/metrics");
+    if (!res.ok) throw new Error(String(res.status));
+    m = await res.json();
+  } catch {
+    for (const id of ["t-natural", "t-words", "t-interrupt", "t-grounded", "t-invented", "t-resolved", "t-p50", "t-p90", "t-cost", "t-ho-right", "t-ho-extra", "t-ho-count"]) setTile(id, null);
+    for (const id of ["p-human", "p-accurate", "p-fast", "p-handoff"]) $(id).textContent = "Couldn't load";
+    meta.textContent = "Live numbers couldn't load right now. The test results below don't depend on them.";
+    renderSpeedCompare(report, null);
+    return;
+  }
+
+  // 1. Human
+  const h = m.human;
+  setTile("t-natural", h.naturalAverage == null ? null : `${h.naturalAverage}/5`,
+    h.naturalRated ? `Average of <b>${plural(h.naturalRated, "call")}</b>, AI judge. Target: 4 or more` : "Scored by an AI judge after each call. Target: 4 or more");
+  setTile("t-words", h.medianWordsPerTurn, h.guideTurns ? `Median of <b>${plural(h.guideTurns, "reply", "replies")}</b>. Target: 25 or fewer` : null);
+  setTile("t-interrupt", m.calls ? String(h.interruptions) : null, `Across <b>${plural(m.calls, "call")}</b>: times a caller cut in and the guide stopped to listen`);
+
+  // 2. Accurate
+  const t = m.trust;
+  setTile("t-grounded", t.groundedRate == null ? null : pct(t.groundedRate),
+    t.callsWithSteps ? `<b>${t.grounded} of ${t.callsWithSteps}</b> calls that gave steps. Target: 100%` : "No calls with menu steps yet. Target: 100%");
+  setTile("t-invented", t.itemsChecked ? String(t.inventedItems) : null,
+    t.itemsChecked ? `Out of <b>${plural(t.itemsChecked, "menu name")}</b> it said. Target: 0` : "Checked once a call gives steps. Target: 0");
+  const o = m.outcome;
+  setTile("t-resolved", o.resolutionRate == null ? null : pct(o.resolutionRate),
+    (o.onTopicCalls ? `<b>${o.resolved} of ${o.onTopicCalls}</b> calls that asked about a setting. Target: 70% or more` : "No calls have asked about a setting yet. Target: 70% or more") +
+      (o.endedBeforeQuestion ? `<br>${plural(o.endedBeforeQuestion, "call")} ended before a question` : ""));
+
+  // 3. Fast
+  const sp = m.speed;
+  setTile("t-p50", sec(sp.p50Ms), sp.turnsMeasured ? `Median of <b>${plural(sp.turnsMeasured, "reply", "replies")}</b>. Target: 1.2 s or less` : "Measured once a call has a back-and-forth. Target: 1.2 s or less");
+  setTile("t-p90", sec(sp.p90Ms), sp.turnsMeasured ? `Across the same replies. Target: 2 s or less` : null);
+  setTile("t-cost", m.cost.perCallUsd == null ? null : `$${m.cost.perCallUsd < 0.1 ? m.cost.perCallUsd.toFixed(3) : m.cost.perCallUsd.toFixed(2)}`,
+    m.cost.perResolvedUsd != null ? `<b>$${m.cost.perResolvedUsd.toFixed(2)}</b> per call that changed a setting` : `Average of <b>${plural(m.cost.callsCosted, "call")}</b>`);
+  renderSpeedCompare(report, m);
+
+  // 4. Handoff
+  const ho = m.handoff;
+  const needed = ho.appropriate + ho.missed;
+  setTile("t-ho-right", needed ? pct(ho.appropriate / needed) : null,
+    needed ? `<b>${ho.appropriate} of ${needed}</b> calls that needed a person. Target: 95% or more` : "No calls have needed a person yet. Target: 95% or more");
+  setTile("t-ho-extra", ho.judged ? String(ho.unneeded) : null, ho.judged ? `Of <b>${plural(ho.judged, "judged call")}</b>. Target: 0` : null);
+  const reasons = Object.entries(ho.byReason).map(([k, n]) => `${n} ${REASONS[k] ?? k}`).join(", ");
+  setTile("t-ho-count", m.calls ? String(ho.calls) : null, reasons ? `By reason: ${reasons}` : "None yet");
+
+  // Index strip
+  $("p-human").textContent = h.naturalAverage != null ? `Rated ${h.naturalAverage}/5 natural` : h.medianWordsPerTurn != null ? `${h.medianWordsPerTurn} words per reply` : "No calls yet";
+  $("p-accurate").textContent = t.itemsChecked ? `${t.inventedItems} invented menu items` : "No calls yet";
+  $("p-fast").textContent = sp.p50Ms != null ? `${sec(sp.p50Ms)} typical reply` : "No calls yet";
+  $("p-handoff").textContent = needed ? `${pct(ho.appropriate / needed)} when needed` : report?.agent?.run ? `${report.agent.run.handoffRecall}% in tests` : ho.judged ? `${ho.unneeded} needless hand-offs` : "No calls yet";
+
+  renderCalls(m.recent ?? []);
+
+  const early = m.calls < 10;
+  meta.classList.toggle("warn", early);
+  const since = new Date(m.since).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  meta.textContent = m.calls
+    ? `Live: ${plural(m.calls, "call")} on the current version (since ${since}).` +
+      (early ? " Early numbers: treat them as a smoke test until there are at least 10 calls." : "")
+    : "No calls on the current version yet. Make one from the home page and it shows up here within a minute.";
+  lastLoaded = Date.now();
+  tickUpdated();
+}
+
+// ---------- every call ----------
+const OUTCOME = (c) =>
+  c.handedOff ? "Handed off" : c.resolved === true ? "Resolved" : c.onTopic ? "Not resolved" : c.scored ? "No setting asked" : "Being scored";
+const mine = new Set();
+try { for (const k of JSON.parse(localStorage.getItem("dialin-my-calls") || "[]")) mine.add(k); } catch {}
+const youParam = new URLSearchParams(location.search).get("you");
+if (youParam) mine.add(youParam);
+const topicsPromise = fetch("/data/topics.min.json").then((r) => r.json()).then((l) => new Map(l.map((t) => [t.id, t]))).catch(() => new Map());
+let selectedKey = null;
+let lastLoaded = 0;
+
+function when(iso) {
+  return new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function duration(s) {
+  if (s == null) return "";
+  const m = Math.floor(s / 60);
+  return m ? `${m} min ${Math.round(s % 60)} s` : `${Math.round(s)} s`;
+}
+
+async function showDetail(c) {
+  selectedKey = c.key;
+  for (const b of document.querySelectorAll(".callbar")) b.setAttribute("aria-pressed", String(b.dataset.key === c.key));
+  const topics = await topicsPromise;
+  const title = c.topicId ? topics.get(c.topicId)?.title?.replace(/\s*\(.*\)$/, "") : null;
+  const item = (icon, k, v, sub) =>
+    el("div", {}, el("p", { className: "k" }, el("i", { className: `ph ${icon}` }), k), el("p", { className: "v num", textContent: v }), el("p", { className: "s", textContent: sub }));
+  $("call-detail").replaceChildren(
+    el("p", { className: "when" },
+      el("span", { textContent: `${when(c.at)} · ${c.channel} · ${duration(c.seconds)}` }),
+      el("span", { className: "chip", textContent: OUTCOME(c) }),
+      mine.has(c.key) ? el("span", { className: "chip", textContent: "You" }) : ""),
+    el("div", { className: "detail-grid" },
+      item("ph-lightning", "Answers fast", c.p50Ms != null ? sec(c.p50Ms) : "Not measured", c.replies.length ? `typical of ${plural(c.replies.length, "reply", "replies")}` : "no back-and-forth"),
+      item("ph-target", "Gets it right", title ?? (c.searches ? "No clear page" : "No setting asked"),
+        title ? `${c.invented ? `${plural(c.invented, "menu name")} not from the manual` : "every step from the Help Guide"}${c.steps ? ` · ${c.steps} steps` : ""}` : ""),
+      item("ph-smiley", "Sounds human", c.natural != null ? `${c.natural}/5` : "Not scored yet", c.interruptions ? `caller cut in ${c.interruptions}×, it stopped to listen` : "natural, judged after the call"),
+      item("ph-headset", "Hands off", c.handedOff ? "Handed off" : c.scored ? "Not needed" : "Being scored", c.handedOff ? REASONS[c.handoffReason] ?? "" : ""),
+    ),
+  );
+}
+
+function renderCalls(recent) {
+  const calls = [...recent].reverse(); // oldest left, newest right
+  $("calls-legend").hidden = !calls.some((c) => mine.has(c.key));
+  $("calls-table-wrap").hidden = !calls.length;
+  if (!calls.length) {
+    $("calls-body").replaceChildren(
+      el("p", { className: "calls-empty", textContent: "No calls on this version yet. " }, el("a", { href: "/", textContent: "Try the guide" }), " and your call appears here as a bar."),
+    );
+    return;
+  }
+  const top = Math.max(3000, ...calls.map((c) => c.p50Ms ?? 0)) * 1.1;
+  const y = (ms) => `${(ms / top) * 100}%`;
+  const plot = el("div", { className: "callplot" });
+  for (let t = 0; t <= top; t += 1000) {
+    const line = el("div", { className: "gl" }, el("em", { textContent: `${t / 1000} s` }));
+    line.style.bottom = y(t);
+    plot.append(line);
+  }
+  const target = el("div", { className: "target" }, el("span", { textContent: "Target 1.2 s" }));
+  target.style.bottom = y(1200);
+  plot.append(target);
+  const bars = el("div", { className: "callbars" });
+  for (const c of calls) {
+    const label = `${when(c.at)}: ${c.p50Ms != null ? `typical reply ${sec(c.p50Ms)}` : "no replies measured"}, ${OUTCOME(c)}${mine.has(c.key) ? ", your call" : ""}`;
+    const b = el("button", { type: "button", className: `callbar${mine.has(c.key) ? " mine" : ""}${c.p50Ms == null ? " none" : ""}` }, el("span", { className: "b" }));
+    b.dataset.key = c.key;
+    b.style.setProperty("--h", c.p50Ms != null ? y(c.p50Ms) : "3px");
+    b.setAttribute("aria-label", label);
+    b.title = label;
+    if (mine.has(c.key)) b.append(el("span", { className: "you", textContent: "You" }));
+    for (const ev of ["mouseenter", "focus", "click"]) b.addEventListener(ev, () => showDetail(c));
+    bars.append(b);
+  }
+  plot.append(bars);
+  // One slot per bar, so each date sits under its own bar. Few calls: one range label under the first bar.
+  const axis = el("div", { className: "callaxis" });
+  axis.setAttribute("aria-hidden", "true");
+  const first = calls[0].at, last = calls.at(-1).at;
+  const sameDay = new Date(first).toDateString() === new Date(last).toDateString();
+  const timeOnly = (iso) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  calls.forEach((c, i) => {
+    let text = "";
+    if (calls.length < 10) {
+      if (i === 0) text = calls.length === 1 ? when(first) : `${when(first)} to ${sameDay ? timeOnly(last) : when(last)}`;
+    } else if (i === 0 || i === calls.length - 1) text = when(c.at);
+    axis.append(el("span", {}, text ? el("em", { textContent: text }) : ""));
+  });
+  $("calls-body").replaceChildren(plot, axis, el("div", { className: "call-detail", id: "call-detail" }));
+  const pick = calls.find((c) => c.key === selectedKey) ?? [...calls].reverse().find((c) => mine.has(c.key)) ?? calls.at(-1);
+  showDetail(pick);
+  $("calls-table").replaceChildren(
+    ...recent.map((c) => el("tr", {},
+      el("td", { textContent: `${when(c.at)}${mine.has(c.key) ? " (you)" : ""}` }),
+      el("td", { className: "num", textContent: sec(c.p50Ms) ?? "n/a" }),
+      el("td", { textContent: OUTCOME(c) }),
+      el("td", { className: "num", textContent: c.natural != null ? `${c.natural}/5` : "n/a" }),
+      el("td", { textContent: c.handedOff ? REASONS[c.handoffReason] ?? "yes" : "no" }))),
+  );
+}
+
+// Live: refresh every 30 s while the page is open, faster while your call is still being scored.
+function tickUpdated() {
+  if (!lastLoaded) return;
+  const s = Math.round((Date.now() - lastLoaded) / 1000);
+  $("calls-updated").textContent = `Updated ${s < 5 ? "just now" : s < 60 ? `${s} s ago` : `${Math.round(s / 60)} min ago`} · refreshes every 30 s`;
+}
+setInterval(tickUpdated, 5000);
+let refreshing = false;
+async function refresh() {
+  if (refreshing || document.hidden) return;
+  refreshing = true;
+  try { await loadLive(); } finally { refreshing = false; }
+}
+$("refresh").addEventListener("click", refresh);
+setInterval(refresh, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLoaded > 30000) refresh(); });
+
+function renderSpeedCompare(report, m) {
+  const before = report?.baseline;
+  const now = m?.speed;
+  const rows = [
+    ["Listening", before?.breakdownMs.listening, now?.breakdownMs?.listening],
+    ["Thinking", before?.breakdownMs.thinking, now?.breakdownMs?.thinking],
+    ["Speaking", before?.breakdownMs.speaking, now?.breakdownMs?.speaking],
+  ];
+  const max = Math.max(1, ...rows.flatMap(([, a, b]) => [a ?? 0, b ?? 0]));
+  const fill = (ms, cls, label) => {
+    if (ms == null) return null;
+    const track = el("div", { className: "track" });
+    const bar = el("span", { className: `fill ${cls}` });
+    const w = `${(ms / max) * 80}%`;
+    bar.style.setProperty("--w", w);
+    const val = el("span", { className: "val num", textContent: `${(ms / 1000).toFixed(2)} s` });
+    val.style.setProperty("--w", w);
+    bar.title = `${label}: ${(ms / 1000).toFixed(2)} s`;
+    track.append(bar, val);
+    return track;
+  };
+  $("where").replaceChildren(
+    ...rows.map(([label, a, b]) =>
+      el("div", { className: "hbar" }, el("span", { textContent: label }),
+        el("div", { style: "display:grid;gap:3px" }, fill(a, "before", `${label}, v1`), fill(b, "", `${label}, now`)))),
+  );
+  $("where").setAttribute("aria-label", rows.map(([l, a, b]) => `${l}: v1 ${a ?? "n/a"} ms, now ${b ?? "not measured yet"} ms`).join("; "));
+  const cell = (v) => el("td", { className: "num", textContent: v ?? "--" });
+  $("compare-body").replaceChildren(
+    el("tr", {}, el("td", { textContent: "Typical reply" }), cell(sec(before?.p50Ms)), cell(sec(now?.p50Ms))),
+    el("tr", {}, el("td", { textContent: "Slowest 1 in 10" }), cell(sec(before?.p90Ms)), cell(sec(now?.p90Ms))),
+    el("tr", {}, el("td", { textContent: "Greeting" }), cell(before ? `${before.greetingSeconds} s` : null), cell("about 4 s")),
+  );
+}
+
+// ---------- charts ----------
+function makeTip(plot) {
+  let tip;
+  return {
+    show(target, text) {
+      tip ??= el("div", { className: "tip", role: "status" });
+      if (!tip.isConnected) plot.append(tip);
+      tip.textContent = text;
+      const a = target.getBoundingClientRect();
+      const p = plot.getBoundingClientRect();
+      tip.style.left = `${Math.max(0, Math.min(a.right - p.left + 8, p.width - 248))}px`;
+      tip.style.top = `${a.top - p.top - 6}px`;
+      tip.hidden = false;
+    },
+    hide() { if (tip) tip.hidden = true; },
+  };
+}
+
+function bar(tip, value, color, text) {
+  const mark = el("span", { className: "mark", tabIndex: 0 });
+  mark.style.setProperty("--w", `${value}%`);
+  mark.style.setProperty("--c", color);
+  mark.setAttribute("aria-label", text);
+  mark.append(el("span", { className: "val num", textContent: `${value % 1 ? value.toFixed(1) : value}%` }));
+  for (const [on, fn] of [["mouseenter", () => tip.show(mark, text)], ["focus", () => tip.show(mark, text)], ["mouseleave", tip.hide], ["blur", tip.hide]]) {
+    mark.addEventListener(on, fn);
+  }
+  return el("div", { className: "bar-row" }, mark);
+}
+
+// groups: [{label, sub, bars: [{value, color, text}]}]
+function drawChart(plot, groups) {
+  const tip = makeTip(plot);
+  const grid = el("div", { className: "axis-grid", ariaHidden: "true" });
+  for (const tick of [0, 50, 100]) {
+    const line = el("span");
+    line.style.left = `${tick}%`;
+    line.append(el("em", { textContent: `${tick}%` }));
+    grid.append(line);
+  }
+  plot.replaceChildren(
+    grid,
+    ...groups.map((g) =>
+      el("div", { className: "group" },
+        el("div", { className: "group-label" }, g.label, el("small", { textContent: g.sub })),
+        el("div", { className: "bars" }, ...g.bars.filter((b) => b.value != null).map((b) => bar(tip, b.value, b.color, b.text))))),
+  );
+  plot.style.paddingBottom = "24px";
+}
+
+async function loadReport() {
+  const r = await reportPromise;
+  const byId = Object.fromEntries(r.sets.map((s) => [s.id, s]));
+  const count = (rate, n) => Math.round((rate / 100) * n);
+
+  // Full agent vs search alone.
+  const a = r.agent;
+  const run = a.run;
+  drawChart($("agent-plot"), [
+    ["All 42", "all", a.questions],
+    ["Expert wording", "expert", 22],
+    ["Beginner wording", "beginner", 20],
+  ].map(([label, key, n]) => ({
+    label,
+    sub: `${n} questions`,
+    bars: [
+      { value: a.searchAlone[key], color: "var(--s2)", text: `${label}: search alone found the right page first in ${a.searchAlone[key]}%` },
+      { value: run ? (key === "all" ? run.rightTopic : run[key]) : null, color: "var(--s1)", text: `${label}: the full agent opened the right page in ${run ? (key === "all" ? run.rightTopic : run[key]) : "--"}%` },
+    ],
+  })));
+  $("agent-note").textContent = run
+    ? `Full agent run on ${new Date(run.ranAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}: ${run.invented} invented menu items, ${run.falseHandoffs} unneeded hand-offs. Beginner wording is where Claude rewriting the search matters most.`
+    : "Search alone, on callers' own words, finds the right page first only half the time, and 3 times in 10 for beginner wording. The full-agent run, where Claude rewrites the search and chooses among five matches, is next.";
+
+  // Handoff tests.
+  $("ho-test").textContent = run
+    ? `It handed off on ${run.handoffRecall}% of the 20 calls that needed a person, and ${run.handoffPrecision}% of its hand-offs were on calls that needed one. Off-topic questions were declined without a hand-off ${run.offtopicPass}% of the time.`
+    : "The 72-case test (20 need a person: damage, warranty, \"can I talk to someone\"; 42 settings and 10 off-topic that don't) runs on the live agent next. It measures both missed hand-offs and unneeded ones.";
+
+  // The search-tuning story, in the order it happened.
+  const tuned = r.history[1];
+  const caught = r.history[2];
+  const clean = byId.holdout2;
+  const steps = [
+    ["Tuned until it looked perfect", `On the ${byId.tuning.questions} questions I tuned it on, search reached ${tuned.first}% right-page-first.`],
+    ["Then tested on unseen questions", `The same search scored ${caught.first}% on new phrasings like "the screen is too dim". The jargon list had memorised the test.`, caught.flag],
+    ["Fixed the method, measured clean", `A set written beforehand scores ${clean.first}% first and ${clean.top5}% in the top 5. So the guide gets all five matches from one search and Claude picks.`],
+  ];
+  $("story").replaceChildren(
+    ...steps.map(([title, text, flag], i) =>
+      el("li", {}, el("span", { className: "n pixel", textContent: String(i + 1).padStart(2, "0") }),
+        el("div", {}, el("h3", {}, title, flag ? el("span", { className: "flag", textContent: flag }) : null), el("p", { textContent: text })))),
+  );
+  drawChart($("plot"), r.sets.map((s) => ({
+    label: s.label,
+    sub: `${s.questions} questions`,
+    bars: [
+      { value: s.first, color: "var(--s1)", text: `${s.label}: right page first in ${count(s.first, s.questions)} of ${s.questions} (${s.first}%)` },
+      { value: s.top5, color: "var(--s2)", text: `${s.label}: right page in the top 5 in ${count(s.top5, s.questions)} of ${s.questions} (${s.top5}%)` },
+    ],
+  })));
+  $("table-body").replaceChildren(
+    ...r.sets.map((s) =>
+      el("tr", {},
+        el("td", { textContent: `${s.label} (${s.note})` }),
+        el("td", { className: "num", textContent: s.questions }),
+        el("td", { className: "num", textContent: `${s.first}%` }),
+        el("td", { className: "num", textContent: `${s.top3}%` }),
+        el("td", { className: "num", textContent: `${s.top5}%` }))),
+    ...r.history.map((h) =>
+      el("tr", {},
+        el("td", { textContent: `Earlier: ${h.stage} (${h.set})` }),
+        el("td", { className: "num", textContent: "" }),
+        el("td", { className: "num", textContent: `${h.first}%` }),
+        el("td", { className: "num", textContent: `${h.top3}%` }),
+        el("td", { className: "num", textContent: "" }))),
+    el("tr", {},
+      el("td", { textContent: "New: 42 caller questions, search alone (expert / beginner wording)" }),
+      el("td", { className: "num", textContent: a.questions }),
+      el("td", { className: "num", textContent: `${a.searchAlone.all}% (${a.searchAlone.expert}% / ${a.searchAlone.beginner}%)` }),
+      el("td", { className: "num", textContent: "" }),
+      el("td", { className: "num", textContent: "" })),
+  );
+}
+
+loadLive();
+loadReport().catch(() => {
+  $("story").replaceChildren(el("li", {}, el("span"), el("p", { textContent: "The evaluation report couldn't load." })));
+});
+</script>
+</body>
+</html>

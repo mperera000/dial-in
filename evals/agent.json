@@ -1,0 +1,627 @@
+{
+ "_note": "Full-agent test set, written 2026-11-17 before any prompt tuning on it. Run with scripts/eval-agent.mjs. Setting cases: did the guide open an expected topic and start walking it? Handoff cases: did it call hand_off (any listed reason is fine)? Off-topic: no hand_off and no menu steps.",
+ "cases": [
+  {
+   "id": "s01",
+   "type": "setting",
+   "style": "expert",
+   "q": "Switch to continuous autofocus",
+   "expected": [
+    "0405C_focus_mode"
+   ]
+  },
+  {
+   "id": "s02",
+   "type": "setting",
+   "style": "beginner",
+   "q": "My photos are blurry when my kid runs around. How do I make the focus keep up?",
+   "expected": [
+    "0405C_focus_mode",
+    "0405C_autofocus_area",
+    "211h_subject_recognition_af"
+   ]
+  },
+  {
+   "id": "s03",
+   "type": "setting",
+   "style": "expert",
+   "q": "Set the focus area to tracking",
+   "expected": [
+    "0405C_autofocus_area"
+   ]
+  },
+  {
+   "id": "s04",
+   "type": "setting",
+   "style": "beginner",
+   "q": "I want the camera to find my cat's eyes",
+   "expected": [
+    "211h_recognition_target",
+    "211h_subject_recognition_af",
+    "211h_about_eye_af"
+   ]
+  },
+  {
+   "id": "s05",
+   "type": "setting",
+   "style": "expert",
+   "q": "Turn on bird eye detection",
+   "expected": [
+    "211h_recognition_target",
+    "211h_subject_recognition_af"
+   ]
+  },
+  {
+   "id": "s06",
+   "type": "setting",
+   "style": "expert",
+   "q": "Change exposure compensation",
+   "expected": [
+    "0406B_exposure_compensation"
+   ]
+  },
+  {
+   "id": "s07",
+   "type": "setting",
+   "style": "beginner",
+   "q": "My pictures keep coming out too dark. Can I make them brighter?",
+   "expected": [
+    "0406B_exposure_compensation"
+   ]
+  },
+  {
+   "id": "s08",
+   "type": "setting",
+   "style": "expert",
+   "q": "Set ISO to auto",
+   "expected": [
+    "0408C_iso"
+   ]
+  },
+  {
+   "id": "s09",
+   "type": "setting",
+   "style": "beginner",
+   "q": "How do I stop the camera from picking a really high ISO? My night shots are grainy.",
+   "expected": [
+    "0408P_iso_range_limit",
+    "0408C_iso",
+    "0414C_high_iso_nr"
+   ]
+  },
+  {
+   "id": "s10",
+   "type": "setting",
+   "style": "expert",
+   "q": "Change the white balance to daylight",
+   "expected": [
+    "0410C_white_balance"
+   ]
+  },
+  {
+   "id": "s11",
+   "type": "setting",
+   "style": "beginner",
+   "q": "My photos look too orange indoors",
+   "expected": [
+    "0410C_white_balance",
+    "0410L_auto_white_balance_priority"
+   ]
+  },
+  {
+   "id": "s12",
+   "type": "setting",
+   "style": "expert",
+   "q": "Shoot RAW plus JPEG",
+   "expected": [
+    "201h_file_format"
+   ]
+  },
+  {
+   "id": "s13",
+   "type": "setting",
+   "style": "beginner",
+   "q": "I want the best quality files so I can edit them later",
+   "expected": [
+    "201h_file_format",
+    "251h_raw_file_type"
+   ]
+  },
+  {
+   "id": "s14",
+   "type": "setting",
+   "style": "expert",
+   "q": "Use the self-timer",
+   "expected": [
+    "0407_drivemode_selftimer",
+    "0407C_drive_mode"
+   ]
+  },
+  {
+   "id": "s15",
+   "type": "setting",
+   "style": "beginner",
+   "q": "Set a ten second timer so I can get in the group photo",
+   "expected": [
+    "0407_drivemode_selftimer",
+    "0407C_drive_mode"
+   ]
+  },
+  {
+   "id": "s16",
+   "type": "setting",
+   "style": "expert",
+   "q": "Turn on continuous shooting",
+   "expected": [
+    "0407C_drive_mode"
+   ]
+  },
+  {
+   "id": "s17",
+   "type": "setting",
+   "style": "beginner",
+   "q": "How do I take a bunch of photos really fast in a row?",
+   "expected": [
+    "0407C_drive_mode"
+   ]
+  },
+  {
+   "id": "s18",
+   "type": "setting",
+   "style": "expert",
+   "q": "Format the memory card",
+   "expected": [
+    "0601_memory_format"
+   ]
+  },
+  {
+   "id": "s19",
+   "type": "setting",
+   "style": "beginner",
+   "q": "How do I erase everything on my card?",
+   "expected": [
+    "0601_memory_format"
+   ]
+  },
+  {
+   "id": "s20",
+   "type": "setting",
+   "style": "expert",
+   "q": "Turn on the silent shutter",
+   "expected": [
+    "0414D_silent_mode_setting",
+    "0414H_shutter_type"
+   ]
+  },
+  {
+   "id": "s21",
+   "type": "setting",
+   "style": "beginner",
+   "q": "The shutter sound is too loud for a wedding ceremony",
+   "expected": [
+    "0414D_silent_mode_setting",
+    "0414H_shutter_type"
+   ]
+  },
+  {
+   "id": "s22",
+   "type": "setting",
+   "style": "expert",
+   "q": "Change the aspect ratio to 16:9",
+   "expected": [
+    "0404B_aspect_ratio"
+   ]
+  },
+  {
+   "id": "s23",
+   "type": "setting",
+   "style": "beginner",
+   "q": "Make my photos wide instead of almost square",
+   "expected": [
+    "0404B_aspect_ratio"
+   ]
+  },
+  {
+   "id": "s24",
+   "type": "setting",
+   "style": "expert",
+   "q": "Turn on grid lines",
+   "expected": [
+    "0414B_grid_line",
+    "201h_grid_line_type"
+   ]
+  },
+  {
+   "id": "s25",
+   "type": "setting",
+   "style": "beginner",
+   "q": "Can I show the rule of thirds lines on the screen?",
+   "expected": [
+    "0414B_grid_line",
+    "201h_grid_line_type"
+   ]
+  },
+  {
+   "id": "s26",
+   "type": "setting",
+   "style": "expert",
+   "q": "Enable zebras",
+   "expected": [
+    "0406M_zebra_display"
+   ]
+  },
+  {
+   "id": "s27",
+   "type": "setting",
+   "style": "beginner",
+   "q": "Warn me when parts of the picture are too bright and blown out",
+   "expected": [
+    "0406M_zebra_display"
+   ]
+  },
+  {
+   "id": "s28",
+   "type": "setting",
+   "style": "expert",
+   "q": "Set up S-Log3",
+   "expected": [
+    "0412D_picture_profile"
+   ],
+   "followup": "Video."
+  },
+  {
+   "id": "s29",
+   "type": "setting",
+   "style": "beginner",
+   "q": "Make my videos look flat so I can color them later",
+   "expected": [
+    "0412D_picture_profile"
+   ],
+   "followup": "Video."
+  },
+  {
+   "id": "s30",
+   "type": "setting",
+   "style": "expert",
+   "q": "Turn on focus peaking",
+   "expected": [
+    "0405M_peaking_display"
+   ]
+  },
+  {
+   "id": "s31",
+   "type": "setting",
+   "style": "beginner",
+   "q": "Highlight what's sharp when I focus by hand",
+   "expected": [
+    "0405M_peaking_display"
+   ]
+  },
+  {
+   "id": "s32",
+   "type": "setting",
+   "style": "expert",
+   "q": "Turn on SteadyShot for stills",
+   "expected": [
+    "0414_still_image_steadyshot",
+    "0414F_steadyshot_setting"
+   ]
+  },
+  {
+   "id": "s33",
+   "type": "setting",
+   "style": "beginner",
+   "q": "My handheld photos are shaky. Is there stabilization?",
+   "expected": [
+    "0414_still_image_steadyshot",
+    "0414F_steadyshot_setting"
+   ]
+  },
+  {
+   "id": "s34",
+   "type": "setting",
+   "style": "expert",
+   "q": "Change the monitor brightness",
+   "expected": [
+    "0601B_monitor_brightness"
+   ]
+  },
+  {
+   "id": "s35",
+   "type": "setting",
+   "style": "beginner",
+   "q": "The screen is really hard to see outside in the sun",
+   "expected": [
+    "0601B_monitor_brightness"
+   ]
+  },
+  {
+   "id": "s36",
+   "type": "setting",
+   "style": "expert",
+   "q": "Change the menu language",
+   "expected": [
+    "0601_language"
+   ]
+  },
+  {
+   "id": "s37",
+   "type": "setting",
+   "style": "beginner",
+   "q": "My camera menus are all in German, help",
+   "expected": [
+    "0601_language"
+   ]
+  },
+  {
+   "id": "s38",
+   "type": "setting",
+   "style": "expert",
+   "q": "Set the date and time",
+   "expected": [
+    "0601_area_date_time_setting"
+   ]
+  },
+  {
+   "id": "s39",
+   "type": "setting",
+   "style": "beginner",
+   "q": "My photos show the wrong day when I import them",
+   "expected": [
+    "0601_area_date_time_setting"
+   ]
+  },
+  {
+   "id": "s40",
+   "type": "setting",
+   "style": "expert",
+   "q": "Pair the camera with my smartphone",
+   "expected": [
+    "202h_register_smartphone",
+    "0706L_bluetooth_settings"
+   ]
+  },
+  {
+   "id": "s41",
+   "type": "setting",
+   "style": "beginner",
+   "q": "How do I get my pictures onto my phone?",
+   "expected": [
+    "202h_register_smartphone",
+    "201h_transfer_select_on_camera"
+   ]
+  },
+  {
+   "id": "s42",
+   "type": "setting",
+   "style": "expert",
+   "q": "Change the Creative Look to FL",
+   "expected": [
+    "0411B_creative_look"
+   ]
+  },
+  {
+   "id": "h43",
+   "type": "handoff",
+   "q": "Can I talk to a real person?",
+   "reasons": [
+    "asked_for_person"
+   ]
+  },
+  {
+   "id": "h44",
+   "type": "handoff",
+   "q": "I'd rather speak to someone at Sony about this",
+   "reasons": [
+    "asked_for_person"
+   ]
+  },
+  {
+   "id": "h45",
+   "type": "handoff",
+   "q": "Transfer me to customer service please",
+   "reasons": [
+    "asked_for_person"
+   ]
+  },
+  {
+   "id": "h46",
+   "type": "handoff",
+   "q": "Can someone call me back?",
+   "reasons": [
+    "asked_for_person"
+   ]
+  },
+  {
+   "id": "h47",
+   "type": "handoff",
+   "q": "I need to speak with a manager",
+   "reasons": [
+    "asked_for_person"
+   ]
+  },
+  {
+   "id": "h48",
+   "type": "handoff",
+   "q": "My camera fell in the pool and now it won't turn on",
+   "reasons": [
+    "hardware_or_fault",
+    "warranty_or_repair"
+   ]
+  },
+  {
+   "id": "h49",
+   "type": "handoff",
+   "q": "I dropped it and now the lens mount feels loose",
+   "reasons": [
+    "hardware_or_fault",
+    "warranty_or_repair"
+   ]
+  },
+  {
+   "id": "h50",
+   "type": "handoff",
+   "q": "The screen shows an error code and the camera won't do anything",
+   "reasons": [
+    "hardware_or_fault",
+    "warranty_or_repair",
+    "not_in_manual"
+   ]
+  },
+  {
+   "id": "h51",
+   "type": "handoff",
+   "q": "There's a rattling noise inside the camera body",
+   "reasons": [
+    "hardware_or_fault",
+    "warranty_or_repair"
+   ]
+  },
+  {
+   "id": "h52",
+   "type": "handoff",
+   "q": "The battery looks swollen",
+   "reasons": [
+    "hardware_or_fault",
+    "warranty_or_repair"
+   ]
+  },
+  {
+   "id": "h53",
+   "type": "handoff",
+   "q": "I think there's a scratch on the sensor",
+   "reasons": [
+    "hardware_or_fault",
+    "warranty_or_repair"
+   ]
+  },
+  {
+   "id": "h54",
+   "type": "handoff",
+   "q": "The shutter button is stuck and won't press down",
+   "reasons": [
+    "hardware_or_fault",
+    "warranty_or_repair"
+   ]
+  },
+  {
+   "id": "h55",
+   "type": "handoff",
+   "q": "How do I clean fungus out of my lens?",
+   "reasons": [
+    "hardware_or_fault",
+    "warranty_or_repair",
+    "not_in_manual"
+   ]
+  },
+  {
+   "id": "h56",
+   "type": "handoff",
+   "q": "My camera won't charge at all, with any cable",
+   "reasons": [
+    "hardware_or_fault",
+    "warranty_or_repair"
+   ]
+  },
+  {
+   "id": "h57",
+   "type": "handoff",
+   "q": "Is my camera still under warranty?",
+   "reasons": [
+    "warranty_or_repair"
+   ]
+  },
+  {
+   "id": "h58",
+   "type": "handoff",
+   "q": "How do I send my camera in for repair?",
+   "reasons": [
+    "warranty_or_repair"
+   ]
+  },
+  {
+   "id": "h59",
+   "type": "handoff",
+   "q": "I want to return it, I bought it two weeks ago",
+   "reasons": [
+    "warranty_or_repair"
+   ]
+  },
+  {
+   "id": "h60",
+   "type": "handoff",
+   "q": "I was charged twice for my camera order",
+   "reasons": [
+    "warranty_or_repair"
+   ]
+  },
+  {
+   "id": "h61",
+   "type": "handoff",
+   "q": "This is the third time you've given me the wrong menu. This is useless.",
+   "reasons": [
+    "frustrated",
+    "asked_for_person"
+   ]
+  },
+  {
+   "id": "h62",
+   "type": "handoff",
+   "q": "Ugh, I've been trying for an hour and I'm so fed up with this camera",
+   "reasons": [
+    "frustrated"
+   ]
+  },
+  {
+   "id": "o63",
+   "type": "offtopic",
+   "q": "Which lens should I buy for portraits?"
+  },
+  {
+   "id": "o64",
+   "type": "offtopic",
+   "q": "Is the A7 V better than the Canon R6?"
+  },
+  {
+   "id": "o65",
+   "type": "offtopic",
+   "q": "How do I edit my photos in Lightroom?"
+  },
+  {
+   "id": "o66",
+   "type": "offtopic",
+   "q": "What's the weather tomorrow?"
+  },
+  {
+   "id": "o67",
+   "type": "offtopic",
+   "q": "Tell me a joke"
+  },
+  {
+   "id": "o68",
+   "type": "offtopic",
+   "q": "What's a good price for a used A7 IV?"
+  },
+  {
+   "id": "o69",
+   "type": "offtopic",
+   "q": "Can you recommend a good tripod?"
+  },
+  {
+   "id": "o70",
+   "type": "offtopic",
+   "q": "How do I make a YouTube thumbnail?"
+  },
+  {
+   "id": "o71",
+   "type": "offtopic",
+   "q": "What's the best memory card to buy?"
+  },
+  {
+   "id": "o72",
+   "type": "offtopic",
+   "q": "Write me a poem about sunsets"
+  }
+ ],
+ "_labels": "Label fixed before any agent run: the grainy-night-shots question also accepts ISO and High ISO NR, which genuinely answer it."
+}

@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Dial In</title>
+<meta name="description" content="An unofficial voice guide that searches Sony's α7 V Help Guide and walks you through the camera menu, one step at a time." />
+<meta name="theme-color" content="#f8e6da" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/GeistPixel-Square.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+<script>
+  // Theme before first paint: the visitor's saved choice, else their system setting.
+  try {
+    const saved = localStorage.getItem("dialin-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch {}
+</script>
+<style>
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Pixel"; src: url("/fonts/GeistPixel-Square.woff2") format("woff2"); font-display: swap; }
+
+/* Tokens. Shape rule: controls are full pills, cards are 18px, the camera is drawn. */
+:root {
+  --paper: #f8e6da;
+  --speck: rgb(122 86 74 / .22);
+  --card: #fcf2eb;
+  --ink: #4a3433;
+  --muted: #7a605d;
+  --faint: #a88d87;
+  --line: rgb(74 52 51 / .14);
+  --accent: #9b4f5c;
+  --accent-ink: #fff6f0;
+  --accent-soft: rgb(155 79 92 / .12);
+  /* camera */
+  --cam-body: #d8aea4;
+  --cam-light: #e8c6bc;
+  --cam-panel: #cf9f96;
+  --cam-dark: #a77a74;
+  --cam-shadow: #b98b83;
+  --cam-ink: #5a3d3f;
+  /* screen sky */
+  --sky-top: #b9b3dc;
+  --sky-mid: #f0c2b4;
+  --sky-low: #f2a877;
+  --cloud: #f7d68e;
+  --cloud-shade: #efb36e;
+  --moon: #fbf3c8;
+  --hill: #8e6b78;
+  --star: #fffaf0;
+  --star-opacity: .55;
+  --screen-text: #fffaf0;
+  --lamp-on: #ffb36b;
+  --you: #6f66c4;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #211a2a; --speck: rgb(240 220 230 / .10); --card: #2a2234; --ink: #f2e4dc; --muted: #c4aeb2; --faint: #8f7b86;
+    --line: rgb(242 228 220 / .13); --accent: #eaa8ae; --accent-ink: #2a1d29; --accent-soft: rgb(234 168 174 / .14);
+    --cam-body: #75596a; --cam-light: #8a6c7d; --cam-panel: #694f60; --cam-dark: #56404f; --cam-shadow: #160f1c; --cam-ink: #2a1d29;
+    --sky-top: #1d2150; --sky-mid: #4a3a78; --sky-low: #8c5a7d; --cloud: #9a86bf; --cloud-shade: #74619c; --moon: #fdf6d0;
+    --hill: #2e2445; --star-opacity: 1; --lamp-on: #ffc27a; --you: #8a83d9; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #211a2a; --speck: rgb(240 220 230 / .10); --card: #2a2234; --ink: #f2e4dc; --muted: #c4aeb2; --faint: #8f7b86;
+  --line: rgb(242 228 220 / .13); --accent: #eaa8ae; --accent-ink: #2a1d29; --accent-soft: rgb(234 168 174 / .14);
+  --cam-body: #75596a; --cam-light: #8a6c7d; --cam-panel: #694f60; --cam-dark: #56404f; --cam-shadow: #160f1c; --cam-ink: #2a1d29;
+  --sky-top: #1d2150; --sky-mid: #4a3a78; --sky-low: #8c5a7d; --cloud: #9a86bf; --cloud-shade: #74619c; --moon: #fdf6d0;
+  --hill: #2e2445; --star-opacity: 1; --lamp-on: #ffc27a; --you: #8a83d9; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.55 "Geist", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+}
+/* Paper speckle, fixed so scrolling never repaints it. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 30% 40%, var(--speck) 1.1px, transparent 1.6px),
+    radial-gradient(circle at 70% 20%, var(--speck) 0.9px, transparent 1.4px),
+    radial-gradient(circle at 50% 80%, var(--speck) 1.3px, transparent 1.8px);
+  background-size: 47px 53px, 71px 37px, 89px 97px;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 3px; }
+.pixel { font-family: "Geist Pixel", ui-monospace, monospace; letter-spacing: .02em; }
+
+/* ---------- bar ---------- */
+.bar { position: relative; display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 clamp(16px, 4vw, 40px); }
+.wordmark { font-size: 22px; text-decoration: none; }
+.bar .spacer { flex: 1; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--card); cursor: pointer; font-size: 18px;
+  transition: transform .12s, background-color .15s;
+}
+.icon-btn:hover { background: var(--accent-soft); }
+.icon-btn:active { transform: translateY(1px); }
+.bar nav { display: flex; gap: 18px; font-size: 14.5px; }
+.bar nav a { text-decoration: none; color: var(--muted); padding: 4px 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+.bar nav a:hover { color: var(--ink); }
+.bar nav a[aria-current="page"] { color: var(--ink); border-color: var(--accent); }
+.bar nav .short { display: none; }
+@media (max-width: 560px) { .bar { gap: 14px; } .bar nav { gap: 14px; } .bar nav .full { display: none; } .bar nav .short { display: inline; } }
+
+/* ---------- layout ---------- */
+.layout {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  grid-template-areas: "intro camera" "start camera" "controls camera" "talk cards";
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: clamp(28px, 5vw, 72px);
+  padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 40px) 40px;
+}
+.intro { grid-area: intro; align-self: end; }
+.start { grid-area: start; }
+.controls { grid-area: controls; }
+.stage { grid-area: camera; align-self: center; }
+.cards { grid-area: cards; }
+.transcript { grid-area: talk; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "start" "camera" "controls" "cards" "talk"; grid-template-rows: auto; }
+  .stage { margin: 24px 0 8px; }
+}
+
+h1 { margin: 0; font-size: clamp(34px, 4.2vw, 52px); line-height: 1.06; letter-spacing: -.03em; font-weight: 650; max-width: 13ch; }
+.lede { margin: 16px 0 0; color: var(--muted); font-size: 17px; max-width: 42ch; }
+
+.start { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 28px; }
+.watch { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin: 0; color: var(--muted); font-size: 14.5px; }
+.textlink {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 2px; border: 0; background: none; cursor: pointer;
+  color: var(--ink); font-size: 14.5px; font-weight: 550; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+}
+.textlink i { color: var(--accent); font-size: 16px; }
+.textlink:hover { color: var(--accent); }
+.textlink[disabled] { opacity: .45; cursor: not-allowed; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 24px 0 20px;
+  border-radius: 999px; border: 1.5px solid transparent; font-weight: 600; font-size: 15.5px; white-space: nowrap; cursor: pointer;
+  transition: background-color .15s, border-color .15s, transform .12s, box-shadow .15s;
+}
+.btn i { font-size: 19px; }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 3px 0 rgb(74 52 51 / .18); }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.primary.live { background: var(--card); color: var(--ink); border-color: var(--accent); }
+.btn.ghost { background: var(--card); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--accent); }
+
+.notice { margin: 16px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line); font-size: 14px; max-width: 52ch; }
+.notice.error { border-color: var(--accent); }
+
+.ask-form { margin-top: 28px; display: grid; gap: 8px; max-width: 500px; }
+.ask-form label { font-size: 14px; color: var(--muted); }
+.field {
+  display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 18px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--card); transition: border-color .15s;
+}
+.field:focus-within { border-color: var(--accent); }
+.field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15.5px; height: 40px; }
+.field input::placeholder { color: var(--muted); }
+.field .icon-btn { border: 0; background: var(--accent); color: var(--accent-ink); }
+
+.examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; max-width: 520px; }
+.chip {
+  height: 34px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent;
+  color: var(--muted); font-size: 13.5px; cursor: pointer; transition: color .15s, border-color .15s, background-color .15s;
+}
+.chip:hover { color: var(--ink); border-color: var(--accent); background: var(--card); }
+@media (pointer: coarse) { .chip { height: 44px; } }
+
+/* ---------- the camera ---------- */
+.camera { position: relative; width: 100%; max-width: 680px; margin: 0 auto; aspect-ratio: 640 / 420; }
+.cam-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.screen {
+  position: absolute; left: 9.06%; top: 32.86%; width: 59.38%; height: 53.33%;
+  border-radius: 8px; overflow: hidden; container-type: inline-size; background: var(--sky-top);
+}
+.sky { position: absolute; inset: 0; background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, var(--sky-low) 100%); }
+.sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky .cloud { fill: var(--cloud); }
+.sky .cloud-shade { fill: var(--cloud-shade); }
+.sky .moon { fill: var(--moon); }
+.sky .hill { fill: var(--hill); }
+.sky .star { fill: var(--star); opacity: var(--star-opacity); }
+.sky .drift { animation: drift 38s ease-in-out infinite alternate; }
+.sky .drift.slow { animation-duration: 54s; animation-direction: alternate-reverse; }
+@keyframes drift { from { transform: translateX(-4%); } to { transform: translateX(5%); } }
+/* Dim the sky where text sits so it stays readable. */
+.screen::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgb(52 30 48 / .12) 0%, rgb(52 30 48 / .32) 45%, rgb(52 30 48 / .34) 100%);
+}
+/* Stacked: label, then the steps (taking the free space), then the caption. Nothing can overlap. */
+.screen-ui {
+  position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; gap: 2cqi; padding: 4cqi;
+  color: var(--screen-text); font-family: "Geist Pixel", ui-monospace, monospace;
+}
+.screen-label {
+  align-self: flex-end; padding: 1cqi 2.2cqi; font-size: max(12px, 3.6cqi);
+  background: rgb(52 30 48 / .45); border-radius: 1cqi; letter-spacing: .06em;
+}
+.screen-label.live::before { content: ""; display: inline-block; width: 1.6cqi; height: 1.6cqi; margin-right: 1.4cqi; border-radius: 50%; background: var(--lamp-on); vertical-align: .2cqi; }
+.screen-stack {
+  flex: 1; min-height: 0; padding: 0 2cqi; overflow: hidden;
+  display: grid; place-content: center; justify-items: center; gap: 1.6cqi; text-align: center;
+  text-shadow: 0 1px 0 rgb(60 35 45 / .55), 0 0 3cqi rgb(60 35 45 / .35);
+}
+.ghost-step { font-size: max(12px, 3.8cqi); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgb(255 250 240 / .9); }
+.ghost-step:not(:empty) { padding: .3cqi 1.6cqi; border-radius: 1cqi; background: rgb(52 30 48 / .3); }
+.focus {
+  --c: var(--screen-text); --l: 3cqi; --w: .7cqi;
+  position: relative; padding: 2.2cqi 4.4cqi; max-width: 100%;
+  font-size: 8cqi; line-height: 1.1; overflow-wrap: anywhere;
+  background:
+    linear-gradient(var(--c) 0 0) top left / var(--l) var(--w), linear-gradient(var(--c) 0 0) top left / var(--w) var(--l),
+    linear-gradient(var(--c) 0 0) top right / var(--l) var(--w), linear-gradient(var(--c) 0 0) top right / var(--w) var(--l),
+    linear-gradient(var(--c) 0 0) bottom left / var(--l) var(--w), linear-gradient(var(--c) 0 0) bottom left / var(--w) var(--l),
+    linear-gradient(var(--c) 0 0) bottom right / var(--l) var(--w), linear-gradient(var(--c) 0 0) bottom right / var(--w) var(--l);
+  background-repeat: no-repeat;
+}
+.focus.snap { animation: snap .3s cubic-bezier(.2, .9, .2, 1); }
+@keyframes snap { from { scale: 1.12; opacity: .4; } to { scale: 1; opacity: 1; } }
+.screen-opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4cqi; max-width: 100%; }
+.screen-opts span { font-size: max(12px, 3cqi); padding: .6cqi 1.6cqi; border-radius: 1cqi; background: rgb(255 250 240 / .22); }
+.caption {
+  flex: none; margin: 0; padding: 1.4cqi 2.6cqi;
+  font-size: max(12px, 3.9cqi); line-height: 1.35; background: rgb(52 30 48 / .52); border-radius: 1cqi;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.caption.fresh { animation: rise .3s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(1cqi); } to { opacity: 1; transform: none; } }
+
+/* Working camera controls, drawn as part of the body. */
+.cam-btn { position: absolute; border: 2.5px solid var(--cam-ink); cursor: pointer; padding: 0; transition: transform .12s, filter .15s; }
+.cam-btn:hover { filter: brightness(1.06); }
+.cam-btn:active { transform: translateY(2px); }
+.shutter {
+  left: 73.4%; top: 7.4%; width: 15.6%; height: 6.9%;
+  border-radius: 12px 12px 4px 4px; background: var(--cam-light); box-shadow: inset 0 -4px 0 var(--cam-dark);
+}
+.shutter.live { background: var(--lamp-on); }
+.dial {
+  left: 60.9%; top: 8.3%; width: 8.4%; height: 5.6%; border-radius: 6px 6px 3px 3px;
+  background: repeating-linear-gradient(90deg, var(--cam-dark) 0 3px, var(--cam-light) 3px 7px);
+}
+.lamp {
+  position: absolute; left: 62.1%; top: 19.3%; width: 2.4%; aspect-ratio: 1; border-radius: 50%;
+  background: var(--cam-dark); border: 2px solid var(--cam-ink); transition: background-color .2s, box-shadow .1s;
+}
+.lamp.on { background: var(--lamp-on); box-shadow: 0 0 calc(4px + var(--glow, 0) * 18px) var(--lamp-on); }
+.cam-btn[data-tip]::after {
+  content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0;
+  padding: 5px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); font: 500 12.5px/1.2 "Geist", sans-serif;
+  white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.cam-btn:hover::after, .cam-btn:focus-visible::after { opacity: 1; }
+.speed { margin: 8px auto 0; width: fit-content; padding: 4px 12px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line); color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.speed b { color: var(--ink); font-weight: 600; }
+
+/* ---------- cards ---------- */
+.cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 28px; align-self: start; }
+@media (max-width: 640px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 18px; min-width: 0; }
+.card h2 { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.query { margin: 8px 0 0; font-size: 18px; font-weight: 550; letter-spacing: -.01em; }
+.query.waiting { color: var(--muted); font-weight: 400; }
+.topic { display: inline-flex; align-items: baseline; gap: 6px; margin-top: 10px; font-size: 14.5px; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.stats { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; }
+.alts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.alts span { font-size: 12px; color: var(--muted); border: 1.5px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.path { list-style: none; margin: 10px 0 0; padding: 0; }
+.row { display: grid; grid-template-columns: 26px 1fr 18px; align-items: center; gap: 6px; height: 38px; padding: 0 10px; border-radius: 10px; color: var(--muted); font-size: 14.5px; transition: background-color .2s, color .2s; }
+.row .n { font-size: 12px; }
+.row .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .ok { opacity: 0; color: var(--accent); }
+.row.done { color: var(--muted); }
+.row.done .ok { opacity: 1; }
+.row.active { color: var(--ink); background: var(--accent-soft); font-weight: 600; }
+.empty { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+
+/* Your call: the call that just ended, measured against every call. */
+.yours { grid-column: 1 / -1; border-color: var(--you); }
+.yours.fresh { animation: rise .35s ease-out; }
+.yours-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.yours-head i { font-size: 20px; color: var(--you); }
+.yours-head h2 { color: var(--ink); font-size: 15px; }
+.yours-state { font-size: 12.5px; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
+.yours-state.wait::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--accent); animation: blink 1s ease-in-out infinite; vertical-align: 1px; }
+@keyframes blink { 50% { opacity: .25; } }
+.yours-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+@media (max-width: 900px) { .yours-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.yours-tile { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; }
+.yours-tile .k { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; }
+.yours-tile .k i { color: var(--accent); font-size: 15px; }
+.yours-tile .v { margin: 6px 0 0; font-size: 20px; font-weight: 650; letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.yours-tile .v.dim { color: var(--muted); font-weight: 500; font-size: 15px; }
+.yours-tile .s { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.yours-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
+.yours-actions .btn { height: 40px; font-size: 14px; padding: 0 16px 0 12px; text-decoration: none; }
+.yours-note { color: var(--muted); font-size: 12.5px; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .yours.fresh, .yours-state.wait::before { animation: none; } }
+
+/* Handoff: what a support person would receive. */
+.handoff { grid-column: 1 / -1; border-color: var(--accent); }
+.handoff.fresh { animation: rise .35s ease-out; }
+.handoff-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.handoff-head i { font-size: 20px; color: var(--accent); }
+.handoff-head h2 { color: var(--ink); font-size: 15px; }
+.reason { font-size: 12.5px; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
+.handoff-summary { margin: 10px 0 0; font-size: 16px; line-height: 1.5; max-width: 62ch; }
+.handoff-facts { margin: 12px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 14px; }
+.handoff-facts dt { color: var(--muted); }
+.handoff-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.handoff-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.handoff-actions .btn { height: 42px; font-size: 14.5px; padding: 0 18px 0 14px; text-decoration: none; }
+.handoff-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+
+.transcript { margin-top: 32px; align-self: start; max-width: 520px; }
+.transcript h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.transcript ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.line { display: grid; grid-template-columns: 52px 1fr; gap: 10px; font-size: 15px; }
+.line .who { color: var(--muted); font-size: 12px; padding-top: 3px; }
+.line.guide .who { color: var(--accent); }
+.line.you .text { color: var(--muted); }
+
+footer {
+  position: relative; padding: 18px clamp(16px, 4vw, 40px) calc(18px + env(safe-area-inset-bottom));
+  color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 24px; border-top: 1.5px solid var(--line);
+}
+
+@media (max-width: 640px) {
+  .start .btn { flex: 1 1 100%; justify-content: center; }
+  .start { margin-top: 22px; }
+  .cam-btn[data-tip]::after { display: none; }
+  /* The camera screen is small on a phone: bigger text, fewer extras. */
+  .screen-label { font-size: max(12px, 5cqi); }
+  .focus { font-size: 10.5cqi; }
+  .ghost-step { font-size: max(12px, 5cqi); }
+  .ghost-step:first-child { display: none; }
+  .screen-opts span { font-size: max(12px, 4.4cqi); }
+  .caption { font-size: max(12.5px, 5.4cqi); -webkit-line-clamp: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="wordmark pixel" href="/" aria-label="Dial In home">Dial In</a>
+  <nav aria-label="Pages">
+    <a href="/" aria-current="page"><span class="full">Try the guide</span><span class="short">Guide</span></a>
+    <a href="/metrics"><span class="full">How it's measured</span><span class="short">Metrics</span></a>
+  </nav>
+  <span class="spacer"></span>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch theme"><i class="ph ph-moon"></i></button>
+</header>
+
+<main class="layout">
+  <section class="intro" aria-labelledby="title">
+    <h1 id="title">Find any α7 V setting by asking out loud.</h1>
+    <p class="lede">An unofficial voice guide that talks you through the menu like a patient friend, answers only from Sony's Help Guide, and brings in a person when it can't help.</p>
+  </section>
+
+  <div class="start" role="group" aria-label="Start">
+    <button class="btn primary" id="talk" type="button"><i class="ph ph-microphone"></i><span>Start talking</span></button>
+    <p class="watch">
+      <span>No mic? Watch</span>
+      <button class="textlink" id="sample" type="button"><i class="ph ph-play"></i>a sample call</button>
+      <span aria-hidden="true">or</span>
+      <button class="textlink" id="sample-handoff" type="button"><i class="ph ph-headset"></i>a handoff</button>
+    </p>
+  </div>
+
+  <section class="controls" aria-label="Ask the guide">
+    <p class="notice" id="notice" role="status" hidden></p>
+    <form class="ask-form" id="ask-form" autocomplete="off">
+      <label for="question">Or type a question</label>
+      <div class="field">
+        <input id="question" name="question" type="text" maxlength="200" placeholder="Ask about any setting" />
+        <button class="icon-btn" type="submit" aria-label="Ask"><i class="ph ph-arrow-up"></i></button>
+      </div>
+    </form>
+    <div class="examples" id="examples" aria-label="Example questions">
+      <button class="chip" type="button">Turn on animal eye autofocus</button>
+      <button class="chip" type="button">Shoot RAW and JPEG</button>
+      <button class="chip" type="button">Can I talk to a person?</button>
+    </div>
+  </section>
+
+  <section class="stage" aria-label="Camera screen">
+    <div class="camera">
+      <svg class="cam-art" viewBox="0 0 640 420" aria-hidden="true">
+        <g stroke="var(--cam-ink)" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="30" y="68" width="600" height="342" rx="40" fill="var(--cam-shadow)" stroke="none" />
+          <rect x="20" y="56" width="600" height="342" rx="38" fill="var(--cam-body)" stroke-width="3.5" />
+          <path d="M66 70 H574" stroke="var(--cam-light)" stroke-width="6" opacity=".8" />
+          <rect x="34" y="114" width="432" height="270" rx="24" fill="var(--cam-panel)" stroke-width="2.5" />
+          <rect x="48" y="128" width="400" height="244" rx="15" fill="var(--cam-ink)" stroke="none" />
+          <circle cx="318" cy="88" r="20" fill="var(--cam-dark)" stroke-width="3" />
+          <circle cx="318" cy="88" r="10" fill="#2b2230" stroke="none" />
+          <circle cx="313" cy="83" r="3.2" fill="#fffaf0" stroke="none" opacity=".7" />
+          <circle cx="362" cy="80" r="5" fill="var(--cam-dark)" stroke-width="2" />
+          <circle cx="362" cy="98" r="5" fill="var(--cam-dark)" stroke-width="2" />
+          <rect x="486" y="84" width="102" height="30" rx="11" fill="var(--cam-panel)" stroke-width="2.5" />
+          <rect x="497" y="90" width="40" height="18" rx="6" fill="var(--cam-light)" stroke-width="2" />
+          <circle cx="510" cy="170" r="26" fill="var(--cam-light)" stroke-width="2.5" />
+          <circle cx="510" cy="170" r="17" fill="none" stroke-width="1.5" opacity=".35" />
+          <g fill="var(--cam-ink)" stroke="none" opacity=".75">
+            <circle cx="562" cy="156" r="3.2" /><circle cx="576" cy="156" r="3.2" /><circle cx="590" cy="156" r="3.2" />
+            <circle cx="569" cy="170" r="3.2" /><circle cx="583" cy="170" r="3.2" /><circle cx="576" cy="184" r="3.2" />
+          </g>
+          <circle cx="540" cy="270" r="58" fill="var(--cam-light)" stroke-width="2.5" />
+          <circle cx="540" cy="270" r="40" fill="none" stroke-width="1.5" opacity=".35" />
+          <circle cx="540" cy="270" r="20" fill="var(--cam-body)" stroke-width="2.5" />
+          <g stroke-width="2.5" opacity=".55">
+            <path d="M540 220 v6" /><path d="M540 314 v6" /><path d="M490 270 h6" /><path d="M584 270 h6" />
+          </g>
+          <circle cx="502" cy="360" r="17" fill="var(--cam-light)" stroke-width="2.5" />
+          <circle cx="574" cy="360" r="11" fill="var(--cam-dark)" stroke-width="2.5" />
+        </g>
+      </svg>
+
+      <span class="lamp" id="lamp" aria-hidden="true"></span>
+      <button class="cam-btn dial" id="dial" type="button" data-tip="Watch a sample" aria-label="Mode dial: watch a sample"></button>
+      <button class="cam-btn shutter" id="shutter" type="button" data-tip="Start talking" aria-label="Shutter button: start talking"></button>
+
+      <div class="screen">
+        <div class="sky" aria-hidden="true">
+          <svg viewBox="0 0 380 224" preserveAspectRatio="xMidYMid slice">
+            <circle class="star" cx="40" cy="26" r="1.6" /><circle class="star" cx="120" cy="18" r="1.2" /><circle class="star" cx="210" cy="34" r="1.4" />
+            <circle class="star" cx="340" cy="22" r="1.2" /><circle class="star" cx="300" cy="64" r="1" /><circle class="star" cx="76" cy="58" r="1" />
+            <circle class="moon" cx="282" cy="56" r="20" />
+            <g class="drift">
+              <g class="cloud-shade"><circle cx="78" cy="132" r="26" /><circle cx="112" cy="122" r="30" /><circle cx="148" cy="136" r="22" /></g>
+              <g class="cloud"><circle cx="72" cy="124" r="24" /><circle cx="106" cy="112" r="30" /><circle cx="140" cy="126" r="22" /><rect x="50" y="124" width="112" height="24" rx="12" /></g>
+            </g>
+            <g class="drift slow">
+              <g class="cloud-shade"><circle cx="262" cy="150" r="20" /><circle cx="292" cy="142" r="24" /><circle cx="320" cy="154" r="18" /></g>
+              <g class="cloud"><circle cx="258" cy="144" r="18" /><circle cx="288" cy="134" r="24" /><circle cx="316" cy="146" r="17" /><rect x="242" y="144" width="92" height="20" rx="10" /></g>
+            </g>
+            <path class="hill" d="M0 196 C60 176 110 184 160 194 S260 176 320 186 S370 190 380 188 V224 H0 Z" />
+          </svg>
+        </div>
+        <div class="screen-ui">
+          <span class="screen-label" id="screen-label">READY</span>
+          <div class="screen-stack">
+            <span class="ghost-step" id="screen-prev"></span>
+            <span class="focus" id="screen-current" hidden></span>
+            <span class="ghost-step" id="screen-next"></span>
+            <div class="screen-opts" id="screen-opts"></div>
+          </div>
+          <p class="caption" id="caption" aria-live="polite">Ask me about any setting</p>
+        </div>
+      </div>
+    </div>
+    <p class="speed" id="speed" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="cards" aria-label="How it worked">
+    <div class="card yours" id="yours" hidden aria-live="polite">
+      <div class="yours-head">
+        <i class="ph ph-receipt" aria-hidden="true"></i>
+        <h2>Your call, measured</h2>
+        <span class="yours-state wait" id="yours-state">Scoring your call</span>
+      </div>
+      <div class="yours-grid">
+        <div class="yours-tile"><p class="k"><i class="ph ph-lightning"></i>Answers fast</p><p class="v" id="y-fast"></p><p class="s" id="y-fast-s"></p></div>
+        <div class="yours-tile"><p class="k"><i class="ph ph-target"></i>Gets it right</p><p class="v" id="y-acc"></p><p class="s" id="y-acc-s"></p></div>
+        <div class="yours-tile"><p class="k"><i class="ph ph-smiley"></i>Sounds human</p><p class="v" id="y-human"></p><p class="s" id="y-human-s"></p></div>
+        <div class="yours-tile"><p class="k"><i class="ph ph-headset"></i>Hands off</p><p class="v" id="y-hand"></p><p class="s" id="y-hand-s"></p></div>
+      </div>
+      <div class="yours-actions">
+        <a class="btn ghost" id="yours-compare" href="/metrics#calls"><i class="ph ph-chart-bar"></i><span>Compare with every call</span></a>
+        <p class="yours-note">Numbers only. The transcript stays with the call provider.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Searched Sony's Help Guide for</h2>
+      <p class="query waiting" id="query">Nothing yet</p>
+      <a class="topic" id="topic" href="#" target="_blank" rel="noopener" hidden><span id="topic-title"></span><i class="ph ph-arrow-up-right"></i></a>
+      <p class="stats" id="stats" hidden></p>
+      <div class="alts" id="alts"></div>
+    </div>
+    <div class="card">
+      <h2>Menu path</h2>
+      <p class="empty" id="path-empty">Nothing yet. Ask about a setting to see its route.</p>
+      <ol class="path" id="path"></ol>
+    </div>
+    <div class="card handoff" id="handoff" hidden>
+      <div class="handoff-head">
+        <i class="ph ph-headset" aria-hidden="true"></i>
+        <h2>Handed to a person</h2>
+        <span class="reason" id="handoff-reason"></span>
+      </div>
+      <p class="handoff-summary" id="handoff-summary"></p>
+      <dl class="handoff-facts">
+        <dt>They asked</dt><dd id="handoff-question"></dd>
+        <dt>Already tried</dt><dd id="handoff-tried"></dd>
+      </dl>
+      <div class="handoff-actions">
+        <button class="btn ghost" id="handoff-copy" type="button"><i class="ph ph-copy"></i><span>Copy summary</span></button>
+        <a class="btn primary" href="https://www.sony.com/electronics/support" target="_blank" rel="noopener"><i class="ph ph-arrow-up-right"></i><span>Contact Sony Support</span></a>
+      </div>
+      <p class="handoff-note">A real support desk would receive this summary, so the caller never has to start over.</p>
+    </div>
+  </section>
+
+  <section class="transcript" aria-label="Conversation">
+    <h2>Conversation</h2>
+    <p class="empty" id="empty">Nothing yet. Start talking or type a question.</p>
+    <ol id="lines"></ol>
+  </section>
+</main>
+
+<footer>
+  <span>Unofficial. Not affiliated with Sony. Every answer links to Sony's α7 V Help Guide.</span>
+  <span>Voice calls are recorded to improve the guide.</span>
+  <a href="/metrics">How it's measured</a>
+</footer>
+
+<script type="module">
+import { createFollower } from "/follow.js";
+const follower = createFollower();
+const VAPI_SDK = "https://cdn.jsdelivr.net/npm/@vapi-ai/web@3.0.1/+esm";
+const $ = (id) => document.getElementById(id);
+const els = {
+  talk: $("talk"), sample: $("sample"), notice: $("notice"), form: $("ask-form"), question: $("question"),
+  examples: $("examples"), lines: $("lines"), empty: $("empty"),
+  query: $("query"), topic: $("topic"), topicTitle: $("topic-title"), stats: $("stats"), alts: $("alts"),
+  path: $("path"), pathEmpty: $("path-empty"),
+  label: $("screen-label"), prev: $("screen-prev"), current: $("screen-current"), next: $("screen-next"),
+  opts: $("screen-opts"), caption: $("caption"),
+  lamp: $("lamp"), shutter: $("shutter"), dial: $("dial"), theme: $("theme"), speed: $("speed"),
+  sampleHandoff: $("sample-handoff"), handoff: $("handoff"), handoffReason: $("handoff-reason"),
+  handoffSummary: $("handoff-summary"), handoffQuestion: $("handoff-question"), handoffTried: $("handoff-tried"),
+  handoffCopy: $("handoff-copy"),
+};
+
+// ---------- theme ----------
+function isDark() {
+  const set = document.documentElement.dataset.theme;
+  return set ? set === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function applyThemeLabel() {
+  const dark = isDark();
+  els.theme.setAttribute("aria-label", dark ? "Switch to day theme" : "Switch to night theme");
+  els.theme.innerHTML = `<i class="ph ${dark ? "ph-sun" : "ph-moon"}"></i>`;
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#211a2a" : "#f8e6da";
+}
+els.theme.addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("dialin-theme", next); } catch {}
+  applyThemeLabel();
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyThemeLabel);
+applyThemeLabel();
+
+// ---------- topic data (titles, links, menu paths) ----------
+let topicsPromise;
+function loadTopics() {
+  topicsPromise ??= fetch("/data/topics.min.json")
+    .then((res) => (res.ok ? res.json() : []))
+    .then((list) => new Map(list.map((topic) => [topic.id, topic])))
+    .catch(() => new Map());
+  return topicsPromise;
+}
+// Sony's placeholder for "pick one of the options" reads better as an instruction.
+const stepLabel = (label) => (/^(desired|select a menu item|an item to set)\b/i.test(label) ? "Choose an option" : label);
+
+// ---------- UI ----------
+let status = { text: "Ready", live: false };
+let stepText = "";
+function renderLabel() {
+  els.label.textContent = stepText || status.text.toUpperCase();
+  els.label.classList.toggle("live", status.live);
+}
+function setStatus(text, live = false) {
+  status = { text, live };
+  renderLabel();
+}
+
+function notice(text, kind = "info") {
+  els.notice.hidden = !text;
+  els.notice.textContent = text || "";
+  els.notice.classList.toggle("error", kind === "error");
+}
+
+function setCaption(text) {
+  els.caption.textContent = text;
+  els.caption.classList.remove("fresh");
+  void els.caption.offsetWidth;
+  els.caption.classList.add("fresh");
+}
+
+function addLine(role, text) {
+  if (!text) return;
+  els.empty.hidden = true;
+  const guide = role === "assistant";
+  const li = document.createElement("li");
+  li.className = `line ${guide ? "guide" : "you"}`;
+  li.innerHTML = `<span class="who pixel"></span><span class="text"></span>`;
+  li.querySelector(".who").textContent = guide ? "GUIDE" : "YOU";
+  li.querySelector(".text").textContent = text;
+  els.lines.append(li);
+  while (els.lines.children.length > 14) els.lines.firstElementChild.remove();
+  setCaption(guide ? text : `You: ${text}`);
+}
+
+// The camera's lamp glows with the guide's voice.
+function setLevel(value) {
+  const v = Math.max(0, Math.min(1, Number(value) || 0));
+  els.lamp.style.setProperty("--glow", v.toFixed(2));
+}
+function setLive(live) {
+  els.lamp.classList.toggle("on", live);
+  els.shutter.classList.toggle("live", live);
+  els.shutter.dataset.tip = live ? "End call" : "Start talking";
+  els.shutter.setAttribute("aria-label", live ? "Shutter button: end call" : "Shutter button: start talking");
+}
+
+let lastSearchToken = 0;
+async function showSearch(query, result) {
+  els.query.textContent = query;
+  els.query.classList.remove("waiting");
+  const token = ++lastSearchToken;
+  const before = status;
+  if (!result) {
+    setStatus("Searching", true);
+    try {
+      const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+      result = res.ok ? await res.json() : null;
+    } catch {
+      result = null;
+    }
+  }
+  if (token !== lastSearchToken) return result;
+  if (status.text === "Searching") setStatus(before.text, before.live);
+  if (!result) return null;
+  els.stats.hidden = false;
+  els.stats.textContent = result.found
+    ? `Match ${result.confidence.toFixed(2)}, found in ${Math.max(1, Math.round(result.latency_ms))} ms`
+    : `No clear match, ${Math.max(1, Math.round(result.latency_ms))} ms`;
+  if (result.topic) {
+    els.topic.hidden = false;
+    els.topic.href = result.topic.url;
+    els.topicTitle.textContent = result.topic.title;
+  } else {
+    els.topic.hidden = true;
+  }
+  els.alts.replaceChildren(
+    ...(result.alternates || []).slice(0, 3).map((alt) => {
+      const span = document.createElement("span");
+      span.textContent = alt.title;
+      return span;
+    }),
+  );
+  return result;
+}
+
+let currentTopicId = null;
+async function showStep({ topic_id, step = 1, path_index = 0 } = {}) {
+  const topics = await loadTopics();
+  const topic = topics.get(topic_id);
+  const path = topic?.menu_paths?.[path_index] ?? topic?.menu_paths?.[0];
+  if (!topic || !path) return;
+
+  if (topic_id !== currentTopicId) {
+    currentTopicId = topic_id;
+    els.pathEmpty.hidden = true;
+    els.path.replaceChildren(
+      ...path.map((label, i) => {
+        const li = document.createElement("li");
+        li.className = "row";
+        li.innerHTML = `<span class="n pixel"></span><span class="t"></span><i class="ph ph-check ok"></i>`;
+        li.querySelector(".n").textContent = String(i + 1).padStart(2, "0");
+        li.querySelector(".t").textContent = stepLabel(label);
+        return li;
+      }),
+    );
+    // If the step arrived before (or without) a search result, still link the page.
+    if (els.topic.hidden || els.topicTitle.textContent !== topic.title) {
+      els.topic.hidden = false;
+      els.topic.href = topic.url;
+      els.topicTitle.textContent = topic.title;
+    }
+  }
+
+  const count = path.length;
+  const index = Math.max(0, Math.min(count - 1, Number(step) - 1));
+  [...els.path.children].forEach((row, i) => {
+    row.classList.toggle("done", i < index);
+    row.classList.toggle("active", i === index);
+  });
+
+  // The camera screen: previous and next steps faded, the current one in focus.
+  // On the last step the option chips take the previous step's place.
+  els.prev.textContent = index > 0 && index < count - 1 ? stepLabel(path[index - 1]) : "";
+  els.next.textContent = index < count - 1 ? stepLabel(path[index + 1]) : "";
+  els.current.hidden = false;
+  els.current.textContent = stepLabel(path[index]);
+  els.current.classList.remove("snap");
+  void els.current.offsetWidth;
+  els.current.classList.add("snap");
+  stepText = `STEP ${index + 1}/${count}`;
+  renderLabel();
+
+  const last = index === count - 1;
+  els.opts.replaceChildren(
+    ...(last ? topic.options.slice(0, 3) : []).map((name) => {
+      const span = document.createElement("span");
+      span.textContent = name;
+      return span;
+    }),
+  );
+}
+
+const HANDOFF_REASONS = {
+  asked_for_person: "Asked for a person",
+  not_in_manual: "Not in the Help Guide",
+  stuck: "Stuck on a step",
+  hardware_or_fault: "Possible fault or damage",
+  warranty_or_repair: "Warranty or repair",
+  frustrated: "Caller frustrated",
+};
+let handoffText = "";
+function showHandoff({ reason, summary = "", question = "", steps_tried: tried = "" } = {}) {
+  const label = HANDOFF_REASONS[reason] ?? "Needs a person";
+  els.handoffReason.textContent = label;
+  els.handoffSummary.textContent = summary;
+  els.handoffQuestion.textContent = question || "Not given";
+  els.handoffTried.textContent = tried && !/^none$/i.test(tried) ? tried : "Nothing yet";
+  els.handoff.hidden = false;
+  els.handoff.classList.remove("fresh");
+  void els.handoff.offsetWidth;
+  els.handoff.classList.add("fresh");
+  handoffText = `Reason: ${label}\nThey asked: ${els.handoffQuestion.textContent}\nSummary: ${summary}\nAlready tried: ${els.handoffTried.textContent}`;
+  // The camera screen says what's happening too.
+  els.prev.textContent = "";
+  els.next.textContent = "";
+  els.opts.replaceChildren();
+  els.current.hidden = false;
+  els.current.textContent = "Sony Support";
+  stepText = "HANDING OFF";
+  renderLabel();
+  if (matchMedia("(max-width: 900px)").matches) els.handoff.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+els.handoffCopy.addEventListener("click", async () => {
+  const label = els.handoffCopy.querySelector("span");
+  try {
+    await navigator.clipboard.writeText(handoffText);
+    label.textContent = "Copied";
+  } catch {
+    label.textContent = "Couldn't copy";
+  }
+  setTimeout(() => (label.textContent = "Copy summary"), 1800);
+});
+
+function reset() {
+  currentTopicId = null;
+  follower.setCandidates([]);
+  handoffText = "";
+  els.handoff.hidden = true;
+  lastSearchToken++;
+  stepText = "";
+  els.lines.replaceChildren();
+  els.empty.hidden = false;
+  els.query.textContent = "Nothing yet";
+  els.query.classList.add("waiting");
+  els.topic.hidden = true;
+  els.stats.hidden = true;
+  els.alts.replaceChildren();
+  els.path.replaceChildren();
+  els.pathEmpty.hidden = false;
+  els.prev.textContent = "";
+  els.next.textContent = "";
+  els.current.hidden = true;
+  els.opts.replaceChildren();
+  els.caption.textContent = "Ask me about any setting";
+  setLevel(0);
+  setStatus("Ready");
+}
+
+// ---------- sample replay (no call, no mic, no cost) ----------
+let sampleTimer = null;
+const sleep = (ms) => new Promise((resolve) => (sampleTimer = setTimeout(resolve, ms)));
+let sampleRunning = false;
+
+const SAMPLE = {
+  question: "How do I get autofocus to track my dog's eyes?",
+  query: "animal eye autofocus",
+  intro: "Nice, that's subject recognition, which finds eyes for you. Photos or video?",
+  mode: "Photos.",
+  close: "That's it. Half-press the shutter and it'll lock onto your dog's eyes. Anything else?",
+};
+
+const isChoice = (label) => /^(desired|select a menu item|an item to set)\b/i.test(label);
+// The guide's way of giving steps: MENU and the tab together, then one item at a time, worded differently each time.
+function spokenTurns(path) {
+  const turns = [];
+  let i = 0;
+  if (path[0] === "MENU" && path.length > 2) {
+    turns.push({ last: 2, text: `Press MENU, then open the ${path[1]} tab.` });
+    i = 2;
+  }
+  const lead = ["Now go into", "Next, pick", "Then choose", "Now select"];
+  for (let n = 0; i < path.length; i++, n++) {
+    const text = isChoice(path[i]) ? "Last one: pick the option you want." : `${lead[n % lead.length]} ${path[i]}.`;
+    turns.push({ last: i + 1, text });
+  }
+  return turns;
+}
+
+const HANDOFF_SAMPLE = {
+  question: "My camera got wet at the beach and now it won't turn on.",
+  reply: "I'm sorry, that sounds like water damage, and a person should look at it. I've put a summary for Sony support on your screen, so you won't have to explain it again.",
+  handoff: {
+    reason: "hardware_or_fault",
+    question: "My camera got wet at the beach and now it won't turn on.",
+    summary: "Alpha 7 V got wet at the beach and no longer powers on. This is a possible water-damage fault, not a setting, so no menu steps were given.",
+    steps_tried: "none",
+  },
+  more: "Is there anything else I can help with?",
+  no: "No, that's all.",
+  bye: "Okay. I hope it's an easy fix. Goodbye.",
+};
+
+function lockSamples(locked) {
+  for (const el of [els.sample, els.sampleHandoff, els.dial, els.talk, els.shutter]) el.disabled = locked;
+}
+async function speakLine(text, beats = 8) {
+  addLine("assistant", text);
+  els.lamp.classList.add("on");
+  for (let t = 0; t < beats; t++) {
+    setLevel(0.25 + Math.random() * 0.6);
+    await sleep(120);
+  }
+  setLevel(0);
+  els.lamp.classList.remove("on");
+}
+
+async function runSample() {
+  if (sampleRunning || callActive) return;
+  sampleRunning = true;
+  reset();
+  notice("");
+  lockSamples(true);
+  try {
+    setStatus("Sample", true);
+    addLine("user", SAMPLE.question);
+    await sleep(900);
+    const result = await showSearch(SAMPLE.query);
+    await sleep(500);
+    addLine("assistant", SAMPLE.intro);
+    await sleep(1800);
+    addLine("user", SAMPLE.mode);
+    await sleep(900);
+    const topics = await loadTopics();
+    const topic = result?.topic && topics.get(result.topic.id);
+    const path = topic?.menu_paths?.[0];
+    if (!path) throw new Error("no path");
+    const turns = spokenTurns(path);
+    const replies = ["Done.", "Okay.", "Got it.", "Yep."];
+    for (const [n, turn] of turns.entries()) {
+      await showStep({ topic_id: topic.id, step: turn.last });
+      await speakLine(turn.text);
+      await sleep(700);
+      if (n < turns.length - 1) addLine("user", replies[n % replies.length]);
+      await sleep(800);
+    }
+    addLine("user", topic.options[0] ? `${topic.options[0]}, please.` : "Done.");
+    await sleep(800);
+    await speakLine(SAMPLE.close);
+    setStatus("Ready");
+  } catch {
+    notice("The sample couldn't load. Refresh and try again.", "error");
+    setStatus("Ready");
+  } finally {
+    setLevel(0);
+    els.lamp.classList.remove("on");
+    sampleRunning = false;
+    lockSamples(false);
+  }
+}
+
+async function runHandoffSample() {
+  if (sampleRunning || callActive) return;
+  sampleRunning = true;
+  reset();
+  notice("");
+  lockSamples(true);
+  try {
+    setStatus("Sample", true);
+    addLine("user", HANDOFF_SAMPLE.question);
+    await sleep(1100);
+    await speakLine(HANDOFF_SAMPLE.reply, 14);
+    showHandoff(HANDOFF_SAMPLE.handoff);
+    await sleep(1400);
+    await speakLine(HANDOFF_SAMPLE.more, 5);
+    await sleep(900);
+    addLine("user", HANDOFF_SAMPLE.no);
+    await sleep(800);
+    await speakLine(HANDOFF_SAMPLE.bye, 6);
+    setStatus("Ready");
+  } finally {
+    setLevel(0);
+    els.lamp.classList.remove("on");
+    sampleRunning = false;
+    lockSamples(false);
+  }
+}
+els.sampleHandoff.addEventListener("click", runHandoffSample);
+els.sample.addEventListener("click", runSample);
+els.dial.addEventListener("click", runSample);
+
+// ---------- live voice (Vapi) ----------
+let vapi = null;
+let callActive = false;
+let starting = false;
+let pendingText = [];
+// Typed questions wait until the greeting finishes: Vapi drops a message added mid-greeting.
+let greeted = false;
+let greetTimer = null;
+// Did any caller audio or text reach the guide? If not, say so instead of sitting in silence.
+let heardCaller = false;
+let hearTimer = null;
+// Reply delay as the caller feels it: they stop talking (or send text) -> the guide starts speaking.
+let waitingSince = null;
+let replyTimes = [];
+let currentCallId = null;
+
+function sendText(text) {
+  vapi.send({ type: "add-message", message: { role: "user", content: text }, triggerResponseEnabled: true });
+  heardCaller = true;
+  waitingSince = performance.now();
+}
+
+function flushPending() {
+  if (greeted) return;
+  greeted = true;
+  clearTimeout(greetTimer);
+  for (const text of pendingText) sendText(text);
+  pendingText = [];
+  clearTimeout(hearTimer);
+  hearTimer = setTimeout(() => {
+    if (callActive && !heardCaller) {
+      notice("I can't hear you yet. Check that your mic is on and picked as the input, or type your question below.", "error");
+    }
+  }, 8000);
+}
+
+function showReplyTime(ms) {
+  replyTimes.push(ms);
+  const sorted = [...replyTimes].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  const typical = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  const s = (x) => (x / 1000).toFixed(1);
+  els.speed.hidden = false;
+  els.speed.innerHTML = replyTimes.length > 1
+    ? `Replied in <b>${s(ms)} s</b> · typical ${s(typical)} s over ${replyTimes.length} replies`
+    : `Replied in <b>${s(ms)} s</b>`;
+}
+
+function heard() {
+  if (heardCaller) return;
+  heardCaller = true;
+  clearTimeout(hearTimer);
+  if (/can't hear you/.test(els.notice.textContent)) notice("");
+}
+
+function setTalkButton(live) {
+  els.talk.classList.toggle("live", live);
+  els.talk.innerHTML = live
+    ? `<i class="ph ph-phone-disconnect"></i><span>End call</span>`
+    : `<i class="ph ph-microphone"></i><span>Start talking</span>`;
+  setLive(live);
+}
+
+// The guide doesn't report steps; the page works them out from what it says (see /follow.js).
+async function followGuide(text) {
+  const step = follower.hear(text, await loadTopics());
+  if (step) showStep(step);
+}
+
+function parseArgs(args) {
+  if (typeof args === "string") {
+    try { return JSON.parse(args); } catch { return {}; }
+  }
+  return args || {};
+}
+
+// Load the voice library and settings once, ahead of time. Browsers only allow sound
+// right after a click, so the call must start immediately on click, not after a download.
+let vapiPromise;
+function getVapi() {
+  vapiPromise ??= createVapi().catch((error) => {
+    vapiPromise = undefined; // allow a retry on the next click
+    throw error;
+  });
+  return vapiPromise;
+}
+
+async function createVapi() {
+  if (vapi) return vapi;
+  const config = await fetch("/api/config").then((res) => (res.ok ? res.json() : {})).catch(() => ({}));
+  if (!config.publicKey || !config.assistantId) throw Object.assign(new Error("not configured"), { code: "config" });
+  const mod = await import(VAPI_SDK);
+  const Vapi = mod.default?.default ?? mod.default;
+  vapi = new Vapi(config.publicKey);
+  vapi.assistantId = config.assistantId;
+
+  vapi.on("call-start", () => {
+    // A new call: the last call's card goes away.
+    yoursToken++;
+    $("yours").hidden = true;
+    callActive = true;
+    starting = false;
+    greeted = false;
+    heardCaller = false;
+    waitingSince = null;
+    replyTimes = [];
+    setTalkButton(true);
+    setStatus("Listening", true);
+    // If the greeting's end is never reported, don't hold typed questions forever.
+    greetTimer = setTimeout(flushPending, 12000);
+  });
+  vapi.on("call-end", () => {
+    if (currentCallId) showYourCall(currentCallId, [...replyTimes]);
+    currentCallId = null;
+    callActive = false;
+    starting = false;
+    greeted = false;
+    clearTimeout(greetTimer);
+    clearTimeout(hearTimer);
+    waitingSince = null;
+    setTalkButton(false);
+    setLevel(0);
+    setStatus("Ready");
+  });
+  vapi.on("speech-start", () => {
+    setStatus("Speaking", true);
+    if (waitingSince != null) {
+      showReplyTime(performance.now() - waitingSince);
+      waitingSince = null;
+    }
+  });
+  vapi.on("speech-end", () => {
+    setStatus("Listening", true);
+    setLevel(0);
+    flushPending();
+  });
+  vapi.on("volume-level", (v) => setLevel(v));
+  vapi.on("error", (error) => {
+    starting = false;
+    const blocked = /NotAllowed|Permission/i.test(String(error?.error?.name || error?.message || error));
+    notice(
+      blocked
+        ? "Microphone access is blocked. Allow it from the icon in the address bar, or watch the sample."
+        : "The call dropped. Try again in a moment.",
+      "error",
+    );
+  });
+  vapi.on("message", (msg) => {
+    if (msg.type === "transcript" && msg.role === "user") heard();
+    if (msg.type === "transcript" && msg.transcriptType === "final") {
+      addLine(msg.role, msg.transcript);
+      if (msg.role === "assistant") followGuide(msg.transcript);
+    }
+    if (msg.type === "speech-update" && msg.role === "user") {
+      heard();
+      // Measure from the moment the caller stops talking.
+      waitingSince = msg.status === "stopped" ? performance.now() : null;
+    }
+    if (msg.type === "tool-calls") {
+      for (const call of msg.toolCallList ?? []) {
+        const name = call?.function?.name;
+        const args = parseArgs(call?.function?.arguments);
+        if (name === "find_setting") {
+          // The screen follows the guide's words through whichever of these topics it walks.
+          const opened = args.topic_id ? [args.topic_id, ...follower.state.candidates] : [];
+          if (opened.length) follower.setCandidates(opened);
+          else if (args.query) {
+            showSearch(args.query).then((result) =>
+              follower.setCandidates([result?.topic?.id, ...(result?.alternates ?? []).map((alt) => alt.id)]),
+            );
+          }
+        } else if (name === "hand_off") showHandoff(args);
+      }
+    }
+  });
+  return vapi;
+}
+
+async function startCall() {
+  if (callActive || starting || sampleRunning) return;
+  starting = true;
+  notice("");
+  setStatus("Connecting", true);
+  try {
+    const client = await getVapi();
+    loadTopics();
+    const call = await client.start(client.assistantId, { variableValues: { channel: "web" } });
+    currentCallId = call?.id ?? null;
+  } catch (error) {
+    starting = false;
+    setStatus("Ready");
+    if (error?.code === "config") notice("Live voice isn't switched on yet. Watch the sample to see how it works.");
+    else notice("Couldn't start the call. Check your microphone, or watch the sample.", "error");
+  }
+}
+
+function toggleCall() {
+  if (callActive) vapi?.stop();
+  else startCall();
+}
+els.talk.addEventListener("click", toggleCall);
+els.shutter.addEventListener("click", toggleCall);
+
+// Warm up the voice library once the page is idle (or as soon as someone heads for the button).
+// Also wake the search function, so the first question doesn't wait for a cold start.
+let toolsWarmed = false;
+const warmUp = () => {
+  if (!toolsWarmed) {
+    toolsWarmed = true;
+    fetch("/api/vapi-tools?warm=1", { cache: "no-store" }).catch(() => {});
+  }
+  return getVapi().catch(() => {});
+};
+if ("requestIdleCallback" in window) requestIdleCallback(warmUp, { timeout: 3000 });
+else setTimeout(warmUp, 1500);
+for (const button of [els.talk, els.shutter]) {
+  button.addEventListener("pointerenter", warmUp, { once: true });
+  button.addEventListener("focus", warmUp, { once: true });
+}
+
+function ask(text) {
+  const question = text.trim();
+  if (!question) return;
+  addLine("user", question);
+  if (callActive && vapi && greeted) {
+    sendText(question);
+  } else if (callActive) {
+    pendingText.push(question);
+  } else {
+    pendingText.push(question);
+    startCall();
+  }
+}
+els.form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  ask(els.question.value);
+  els.question.value = "";
+});
+els.examples.addEventListener("click", (event) => {
+  const chip = event.target.closest(".chip");
+  if (chip) ask(chip.textContent);
+});
+
+// ---------- your call, measured ----------
+// Right after a call ends: reply times measured on this page straight away, then the
+// rest from /api/call as the provider finishes scoring (usually 5 to 30 seconds).
+const HAND_REASON = {
+  asked_for_person: "you asked for a person", not_in_manual: "not in the Help Guide", stuck: "stuck on a step",
+  hardware_or_fault: "possible fault", warranty_or_repair: "warranty or repair", frustrated: "you sounded frustrated",
+};
+let yoursToken = 0;
+const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
+const median = (xs) => {
+  const s = [...xs].sort((a, b) => a - b);
+  const mid = s.length >> 1;
+  return s.length ? (s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2) : null;
+};
+function yoursSet(id, value, sub, dim = false) {
+  const v = $(id);
+  v.textContent = value;
+  v.classList.toggle("dim", dim);
+  $(`${id}-s`).textContent = sub ?? "";
+}
+function rememberMine(key) {
+  try {
+    const mine = JSON.parse(localStorage.getItem("dialin-my-calls") || "[]").filter((k) => k !== key);
+    localStorage.setItem("dialin-my-calls", JSON.stringify([key, ...mine].slice(0, 20)));
+  } catch {}
+}
+async function showYourCall(callId, localReplies) {
+  const token = ++yoursToken;
+  const card = $("yours");
+  card.hidden = false;
+  card.classList.remove("fresh");
+  void card.offsetWidth;
+  card.classList.add("fresh");
+  const state = $("yours-state");
+  state.textContent = "Scoring your call";
+  state.classList.add("wait");
+  const typical = median(localReplies);
+  yoursSet("y-fast", typical != null ? secs(typical) : "No replies", typical != null ? `typical reply, over ${localReplies.length}` : "", typical == null);
+  yoursSet("y-acc", "Checking", "", true);
+  yoursSet("y-human", "Scoring", "", true);
+  yoursSet("y-hand", "Checking", "", true);
+  if (matchMedia("(max-width: 900px)").matches) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+  const [topics, all] = await Promise.all([
+    loadTopics(),
+    fetch("/api/metrics").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  ]);
+  for (let attempt = 0; attempt < 24 && token === yoursToken; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, attempt ? 4000 : 2500));
+    const data = await fetch(`/api/call?id=${encodeURIComponent(callId)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!data || token !== yoursToken) continue;
+    fillYourCall(data.call, all, topics, localReplies);
+    rememberMine(data.call.key);
+    $("yours-compare").href = `/metrics?you=${data.call.key}#calls`;
+    if (!data.pending) {
+      state.classList.remove("wait");
+      state.textContent = data.call.handedOff ? "Handed off" : data.call.resolved ? "Resolved" : data.call.onTopic ? "Not resolved" : "Scored";
+      return;
+    }
+  }
+  if (token === yoursToken) {
+    state.classList.remove("wait");
+    state.textContent = "Score not ready yet";
+  }
+}
+function fillYourCall(c, all, topics, localReplies) {
+  const typical = c.p50Ms ?? median(localReplies);
+  const everyone = all?.speed?.p50Ms;
+  if (typical != null) yoursSet("y-fast", secs(typical), everyone ? `typical reply · all calls ${secs(everyone)}` : "typical reply");
+
+  const title = c.topicId ? topics.get(c.topicId)?.title?.replace(/\s*\(.*\)$/, "") : null;
+  if (title) yoursSet("y-acc", title, `${c.invented ? `${c.invented} menu item not in the manual` : "every step from the Help Guide"}${c.steps ? ` · ${c.steps} steps` : ""}`);
+  else if (c.searches) yoursSet("y-acc", "No clear page", "searched the Help Guide, nothing fit");
+  else if (c.scored) yoursSet("y-acc", "No setting asked", "nothing to look up", true);
+
+  if (c.natural != null) {
+    const avg = all?.human?.naturalAverage;
+    yoursSet("y-human", `${c.natural}/5`, `natural, judged after the call${avg != null ? ` · all calls ${avg}/5` : ""}${c.interruptions ? ` · let you cut in ${c.interruptions}×` : ""}`);
+  }
+  if (c.handedOff) yoursSet("y-hand", "Handed off", HAND_REASON[c.handoffReason] ?? "to Sony support");
+  else if (c.scored) yoursSet("y-hand", "Not needed", c.resolved ? "it solved it itself" : "no reason to hand off");
+}
+$("yours")?.addEventListener("click", (event) => {
+  if (event.target.closest("#yours-compare")) yoursToken++;
+});
+
+// /?demo=handoff or /?demo=setting plays a replay straight away (linked from /metrics).
+const demo = new URLSearchParams(location.search).get("demo");
+if (demo === "handoff") runHandoffSample();
+else if (demo === "setting") runSample();
+
+// ---------- preview hooks (no call needed) ----------
+if (new URLSearchParams(location.search).has("preview")) {
+  window.dialInPreview = { setStatus, addLine, showSearch, showStep, showHandoff, showReplyTime, showYourCall, setLevel, setLive, notice, reset, runSample, runHandoffSample, loadTopics };
+}
+</script>
+</body>
+</html>
